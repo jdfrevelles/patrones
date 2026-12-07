@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<title>Patrones de diseño · Tema 1a · Patrones de creación</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--bor:#e2e0ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--bor:#2e2d3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{background:var(--acc);color:#fff;padding:22px 16px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+a.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bor);border-radius:14px;padding:14px 16px;margin-bottom:10px;text-decoration:none;color:var(--tx)}
+a.item .ic{font-size:26px;width:36px;text-align:center}a.item b{display:block}a.item small{color:var(--mut)}
+a.item .pdf{margin-left:auto;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:3px 8px;white-space:nowrap}
+a.item.destacado{background:var(--accp);border-color:var(--acc)}
+p.mut{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Patrones de diseño</h1><p>Tema 1a · Patrones de creación: misiones, retos, katas y el Maestro de patrones</p></header>
+<main>
+<h2>Maestro de patrones</h2>
+<a class="item destacado" href="maestro-movil.html"><span class="ic">📱</span><span><b>Maestro de patrones · móvil</b><small>Explora, anima, decide, entrena (dojo y baraja) y escapa de la fábrica</small></span></a>
+<a class="item destacado" href="maestro.html"><span class="ic">💻</span><span><b>Maestro de patrones · ordenador</b><small>La misma herramienta con barra lateral y diagramas grandes</small></span></a>
+<h2>Misiones (retos para el móvil) y transparencias</h2>
+<a class="item" href="tema1a-mision0.html"><span class="ic">🧱</span><span><b>Misión 0 · Los ladrillos</b><small>Clases, abstractas, interfaces y por qué patrones</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision0.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision1.html"><span class="ic">1️⃣</span><span><b>Misión 1 · Singleton</b><small>Solo puede quedar uno</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision1.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision2.html"><span class="ic">🏭</span><span><b>Misión 2 · Factory Method</b><small>La fábrica de enemigos</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision2.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision3.html"><span class="ic">👨‍👩‍👧</span><span><b>Misión 3 · Abstract Factory</b><small>Familias que combinan</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision3.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision4.html"><span class="ic">🥪</span><span><b>Misión 4 · Builder</b><small>Paso a paso</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision4.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision5.html"><span class="ic">🧬</span><span><b>Misión 5 · Prototype</b><small>Clónalo</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision5.pdf'">PDF</span></a>
+<a class="item" href="tema1a-mision6.html"><span class="ic">⚔️</span><span><b>Misión 6 · El gran duelo</b><small>¿Qué patrón? Reconoce, elige, cuándo no</small></span><span class="pdf" onclick="event.preventDefault();location.href='tema1a-mision6.pdf'">PDF</span></a>
+<h2>Ejercicios para ordenador</h2>
+<a class="item" href="ejercicios-ordenador.zip"><span class="ic">🥋</span><span><b>Seis katas en Java</b><small>Con pruebas autocomprobables y solución (zip)</small></span></a>
+<p class="mut">En el iPhone: abre una página, Compartir → "Añadir a pantalla de inicio" y funciona sin conexión. El progreso y los puntos se guardan en el propio móvil.</p>
+</main>
+</body>
+</html>

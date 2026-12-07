@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b21b6">
+<title>Maestro de patrones · Tema 1a · Patrones de creación</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#e2e0ea;--code:#17162a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--nav:240px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#2e2d3d;--code:#0b0b14}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px;visibility:hidden}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+nav.lado{width:var(--nav);flex:none;background:var(--card);border-right:1px solid var(--bor);padding:12px}
+nav.lado a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--tx);text-decoration:none;font-weight:600;margin-bottom:4px}
+nav.lado a.cur{background:var(--accp);color:var(--acc)}nav.lado a .ic{font-size:20px;width:26px;text-align:center}
+nav.lado .mut{padding:12px;font-size:13px}
+nav.abajo{display:none;position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--bor);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+nav.abajo a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:11px;font-weight:600;padding:4px 0;border-radius:10px}
+nav.abajo a .ic{display:block;font-size:22px}nav.abajo a.cur{color:var(--acc);background:var(--accp)}
+main{flex:1;max-width:980px;margin:0 auto;padding:16px;width:100%}
+@media(max-width:860px){nav.lado{display:none}nav.abajo{display:flex}main{padding:12px 12px 90px}}
+body.movil nav.lado{display:none}body.movil nav.abajo{display:flex}body.movil main{padding:12px 12px 90px;max-width:640px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:26px;margin:4px 0 6px}h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+code,pre{font-family:var(--mono);font-size:14px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5;max-height:60vh}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#3b2a6e;border-left-color:#a78bfa}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:26px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #a78bfa;border-radius:6px;padding:0 6px;color:#a78bfa;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#3b2a6e}pre .slot.cur{background:#4c3a8a}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn.full{display:block;width:100%}.btn:disabled{opacity:.45}.btn.mini{padding:8px 12px;font-size:14px;margin-top:0}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+.patron{display:flex;gap:12px;align-items:center;cursor:pointer}
+.patron .ic{font-size:34px;width:48px;text-align:center}.patron b{display:block;font-size:17px}.patron small{color:var(--mut)}
+.anillo{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.tabs button.cur{border-color:var(--acc);background:var(--accp);color:var(--acc)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:15px;text-align:left;cursor:pointer}
+.op.mono{font-family:var(--mono);font-size:14px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:15px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:13px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%;cursor:pointer}
+.chip.txt{font-family:inherit;font-size:14px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:13px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap;cursor:pointer}
+.prog-lines.txt div{font-family:inherit;font-size:14px}.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:40px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:30px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:14px;text-align:left;min-height:52px;cursor:pointer}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:16px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:12px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+.logro.off{background:var(--bg);color:var(--mut);font-weight:400}.logro .ic{font-size:26px}
+.term{background:#000;color:#e8e8f0;font-family:var(--mono);font-size:13px;border-radius:12px;padding:10px 12px;white-space:pre-wrap;min-height:40px}
+.term small{display:block;color:#888;font-size:11px;margin-bottom:4px}
+svg.uml{width:100%;height:auto;background:var(--card);border:1px solid var(--bor);border-radius:12px}
+svg.uml .box{fill:var(--card);stroke:#8a8a9a;stroke-width:1.2;transition:all .3s}
+svg.uml .head{fill:#eeeef4;stroke:#8a8a9a;stroke-width:1.2}
+@media(prefers-color-scheme:dark){svg.uml .head{fill:#2a2a3a}}
+svg.uml text{font-family:var(--mono);font-size:13px;fill:var(--tx)}svg.uml text.nom{font-weight:700;font-family:-apple-system,"Segoe UI",sans-serif;font-size:14px}svg.uml text.est{font-size:11px;fill:var(--mut)}
+svg.uml .rel{stroke:#8a8a9a;stroke-width:1.5;fill:none}svg.uml .rel.dash{stroke-dasharray:6 4}
+svg.uml .lbl{font-size:11px;fill:var(--mut);font-family:-apple-system,"Segoe UI",sans-serif}
+svg.uml g.hi .box,svg.uml g.hi .head{stroke:var(--acc);stroke-width:3}svg.uml g.hi .box{fill:var(--accp)}
+svg.uml .msg{stroke:var(--acc);stroke-width:3;fill:none;stroke-dasharray:8 6;animation:flujo 1s linear infinite}
+svg.uml .msgl{font-size:13px;font-weight:700;fill:var(--acc);font-family:-apple-system,"Segoe UI",sans-serif}
+@keyframes flujo{to{stroke-dashoffset:-28}}
+.tarjeta{min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:18px;cursor:pointer;padding:24px}
+.tarjeta .resp{color:var(--acc);font-weight:700;margin-top:12px}
+.candado{display:flex;gap:12px;align-items:center;padding:14px 16px}.candado .ic{font-size:30px;width:42px;text-align:center}.candado b{display:block}
+.candado.ok{background:var(--okp)}.candado.cur{border-color:var(--acc)}
+.hidden{display:none}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th,table.cmp td{border-bottom:1px solid var(--bor);padding:8px 6px;text-align:left;vertical-align:top}table.cmp th{color:var(--mut);font-size:12px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle">Maestro de patrones</div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<div class="layout">
+<nav class="lado" id="navlado"></nav>
+<main id="app"></main>
+</div>
+<nav class="abajo" id="navabajo"></nav>
+<script>
+// Datos del Maestro de patrones · Tema 1a (creacionales). El código Java y las salidas se inyectan al construir.
+var PATRONES_DATOS = [
+  {
+    id: "singleton", nombre: "Singleton", frase: "Solo puede quedar uno", icono: "1️⃣", mision: 1,
+    pregunta: "¿Cuántas instancias debe haber?", tipo: "objeto",
+    intencion: "Garantizar que una clase tiene una única instancia y proporcionar un punto de acceso global a ella.",
+    problema: "La pantalla de Ajustes hace `new Configuracion()` y cambia el idioma a inglés. La pantalla de Informes hizo su propio `new Configuracion()` y sigue en español. Dos objetos con vidas separadas para algo que debería ser **uno**.",
+    analogia: { titulo: "El Gobierno", texto: "Solo hay uno oficial, y «el Gobierno» es el punto de acceso global sea quien sea quien lo forme. Nadie funda un segundo gobierno porque le venga bien." },
+    cuando: ["Existe de verdad **un** recurso: la impresora, la cola de impresión, el sistema de ficheros, el gestor de ventanas", "Todos deben coordinarse sobre el mismo objeto", "La configuración de solo lectura tras arrancar"],
+    cuandoNo: ["Solo quieres «acceder desde cualquier sitio»: pasa el objeto como parámetro", "Hay muchas a la vez (una sesión por usuario, un carrito por cliente)", "Tiene estado mutable que los tests necesitan sustituir"],
+    participantes: [{ rol: "Singleton", clase: "Configuracion", desc: "Guarda su única instancia en un campo estático, esconde el constructor y ofrece `getInstancia()`." }, { rol: "Cliente", clase: "cualquier clase", desc: "Pide la instancia con `getInstancia()` y la usa. Nunca hace `new`." }],
+    uml: { clases: [
+      { id: "S", nombre: "Configuracion", tipo: "class", x: 60, y: 60, w: 300, atribs: ["−instancia: Configuracion {static}", "−idioma: String"], metodos: ["−Configuracion()", "+getInstancia(): Configuracion {static}", "+getIdioma(): String"] },
+      { id: "C", nombre: "Cliente", tipo: "class", x: 620, y: 80, w: 220, atribs: [], metodos: ["+usar()"] }
+    ], rel: [{ de: "C", a: "S", tipo: "dep", etiqueta: "«usa»" }] },
+    anim: [
+      { nota: "Nadie ha pedido todavía la configuración: `instancia` vale `null`.", resalta: ["S"], linea: "private static Configuracion instancia" },
+      { nota: "El primer cliente llama a `getInstancia()`.", resalta: ["C", "S"], msg: { de: "C", a: "S", texto: "getInstancia()" }, linea: "if (instancia == null)" },
+      { nota: "Como `instancia == null`, se ejecuta el constructor privado **una sola vez**.", resalta: ["S"], linea: "instancia = new Configuracion();", out: "Creando la configuración" },
+      { nota: "Un segundo cliente vuelve a llamar. `instancia` ya existe: no se crea nada, se devuelve la misma.", resalta: ["C", "S"], msg: { de: "C", a: "S", texto: "getInstancia()" }, linea: "return instancia;" },
+      { nota: "`a` cambia el idioma; `b` lo ve: son **el mismo objeto**.", resalta: ["C", "S"], msg: { de: "C", a: "S", texto: "setIdioma(\"en\")" }, linea: "a.setIdioma(\"en\");", out: "en" },
+      { nota: "`a == b` compara referencias: **true**. Es la prueba de fuego de todo Singleton.", resalta: ["C"], linea: "System.out.println(a == b);", out: "true" }
+    ],
+    java: "M1_Singleton.java", salida: "m1_singleton",
+    mundo: [{ que: "`Runtime.getRuntime()`", texto: "El JDK expone un único `Runtime` por JVM." }, { que: "`logging.getLogger(\"app\")` (Python)", texto: "Mismo nombre, misma instancia." }, { que: "Spring `scope=\"singleton\"`", texto: "Uno **por contenedor**, no por JVM: no es el GoF estricto." }, { que: "Diap. 7: multiton / pool", texto: "Número controlado de instancias con un mapa: pool de conexiones." }],
+    trampas: [{ t: "Variable global disfrazada", d: "Si el constructor sigue público, nada impide un segundo `new`. Y si tiene setters, es estado global: el test anterior contamina al siguiente." }, { t: "Dos hilos a la vez", d: "El perezoso sin sincronizar puede crear dos instancias. Remedios: holder perezoso o `enum`." }, { t: "El parámetro que se ignora", d: "`getSingletonInstance(\"Ramón\")` después de crear a Ricardo devuelve a Ricardo (diap. 10). `getInstancia()` no debe recibir datos de construcción." }],
+    relacionados: ["Abstract Factory, Builder y Prototype suelen implementarse como Singleton (diap. 8)", "Alternativa moderna: inyección de dependencias"]
+  },
+  {
+    id: "factory-method", nombre: "Factory Method", frase: "Que decida la subclase", icono: "🏭", mision: 2,
+    pregunta: "¿Qué producto concreto se crea?", tipo: "clase",
+    intencion: "Definir una interfaz para crear un objeto, dejando que las subclases decidan qué clase instanciar. También llamado constructor virtual.",
+    problema: "`logicaDelJuego()` hace `new Koopa()`, `new Goomba()`, `new Boo()` dentro de un `if`. Para añadir un `Bowser` hay que **modificar** ese método y todos los parecidos. La lógica del juego depende de las clases concretas.",
+    analogia: { titulo: "Logística: de camiones a barcos", texto: "La empresa planificaba rutas para camiones. Llegan los barcos. Si `Logistica.crearTransporte()` lo decide cada filial (tierra, mar, aire), planificar rutas no cambia nunca." },
+    cuando: ["Una clase no puede prever qué objetos debe crear (diap. 30)", "Quieres que sean las subclases quienes lo especifiquen", "Hay lógica común (un bucle, un algoritmo) y solo varía **qué** se crea"],
+    cuandoNo: ["Solo hay una clase concreta y no se prevén más: un `new` directo es más claro", "Lo que varía es una **familia** de productos (eso es Abstract Factory)", "Un método estático de fabricación (`LocalDate.of`) ya resuelve el caso"],
+    participantes: [{ rol: "Product", clase: "Enemigo", desc: "La interfaz de lo que se crea." }, { rol: "ConcreteProduct", clase: "Goomba, Koopa, Boo", desc: "Implementaciones concretas." }, { rol: "Creator", clase: "Nivel", desc: "Declara el método de fabricación (abstracto) y lo usa en su lógica común (`oleada()`)." }, { rol: "ConcreteCreator", clase: "NivelPradera, NivelCastillo", desc: "Redefine `crearEnemigo()` y devuelve un producto concreto." }],
+    uml: { clases: [
+      { id: "CR", nombre: "Nivel", tipo: "abstract", x: 60, y: 40, w: 300, atribs: [], metodos: ["#crearEnemigo(): Enemigo {abstract}", "+oleada(n: int)"] },
+      { id: "PR", nombre: "Enemigo", tipo: "interface", x: 600, y: 40, w: 260, atribs: [], metodos: ["+atacar(): String"] },
+      { id: "CC", nombre: "NivelPradera", tipo: "class", x: 60, y: 300, w: 300, atribs: [], metodos: ["#crearEnemigo(): Enemigo"] },
+      { id: "CP", nombre: "Goomba", tipo: "class", x: 600, y: 300, w: 260, atribs: [], metodos: ["+atacar(): String"] }
+    ], rel: [{ de: "CC", a: "CR", tipo: "herencia" }, { de: "CP", a: "PR", tipo: "implementa" }, { de: "CR", a: "PR", tipo: "dep", etiqueta: "«usa»" }, { de: "CC", a: "CP", tipo: "dep", etiqueta: "«crea»" }] },
+    anim: [
+      { nota: "El cliente trabaja con el tipo abstracto: `Nivel nivel = new NivelPradera();`", resalta: ["CC"], linea: "Nivel pradera = new NivelPradera();" },
+      { nota: "Llama a `oleada(2)`: el bucle común, escrito **una vez** en `Nivel`.", resalta: ["CR"], linea: "public void oleada(int n)" },
+      { nota: "Dentro del bucle, `Nivel` llama a `crearEnemigo()` sin saber qué devolverá.", resalta: ["CR", "CC"], msg: { de: "CR", a: "CC", texto: "crearEnemigo()" }, linea: "Enemigo e = crearEnemigo();" },
+      { nota: "`NivelPradera` decide: `new Goomba()`. La decisión vive en la subclase.", resalta: ["CC", "CP"], msg: { de: "CC", a: "CP", texto: "new" }, linea: "return new Goomba();" },
+      { nota: "El bucle usa el producto solo a través de `Enemigo`.", resalta: ["CR", "PR"], msg: { de: "CR", a: "PR", texto: "atacar()" }, linea: "System.out.println(i + \": \" + e.atacar());", out: "1: Goomba embiste" },
+      { nota: "Segunda vuelta: otro Goomba. Con `NivelCastillo` saldrían fantasmas y el bucle sería idéntico.", resalta: ["CR", "CC", "CP"], out: "2: Goomba embiste" }
+    ],
+    java: "M2_FactoryMethod.java", salida: "m2_factory_method",
+    mundo: [{ que: "`Application.createDocument()` (GoF)", texto: "Cada aplicación decide qué documento abre." }, { que: "`Collection.iterator()`", texto: "Cada colección crea su propio iterador: Factory Method de libro." }, { que: "`Calendar.getInstance()`", texto: "Devuelve el calendario de la región (gregoriano, japonés, budista)." }, { que: "Diap. 34: `AnimalFactory` con `if/else`", texto: "Es una **fábrica simple**, no el GoF: para añadir un animal hay que editar el `if`." }],
+    trampas: [{ t: "Todo lo que crea objetos no es Factory Method", d: "`LocalDate.of()` es un método estático de fabricación: no se puede sobrescribir, luego no es el patrón. Un `static crear(String tipo)` con `if` es una fábrica simple." }, { t: "El cliente llama al factory method", d: "`crearEnemigo()` es `protected`: lo usa la oleada por dentro. Si el cliente hace `new Goomba()` se salta la fábrica." }, { t: "Cargo cult", d: "Con un solo producto y sin variación prevista, el patrón solo añade clases." }],
+    relacionados: ["Abstract Factory se implementa con Factory Methods (diap. 31, 41)", "Suele llamarse desde un Template Method (`oleada()`)", "Prototype es la otra forma de no depender de la clase concreta"]
+  },
+  {
+    id: "abstract-factory", nombre: "Abstract Factory", frase: "Familias que combinan", icono: "👨‍👩‍👧", mision: 3,
+    pregunta: "¿Qué familia completa se usa?", tipo: "objeto",
+    intencion: "Proporcionar una interfaz para crear familias de objetos relacionados o dependientes sin especificar sus clases concretas. Alias: Kit, Toolkit.",
+    problema: "Un formulario con un botón de Windows y una casilla de Mac. Con `new BotonWin()` aquí y `new CasillaMac()` allá nadie impide la mezcla. Hay **filas** (familias) y **columnas** (productos), y una fila debe ir entera.",
+    analogia: { titulo: "La tienda de muebles", texto: "Silla, sofá y mesa en estilo moderno, victoriano y art déco. Los clientes se enfadan si la silla moderna llega con el sofá victoriano. Cada fábrica entrega la colección completa." },
+    cuando: ["Varios productos que deben **combinar** entre sí (diap. 37)", "El sistema debe configurarse con una de varias familias", "Se prevén nuevas familias (diap. 35)"],
+    cuandoNo: ["No hay familias: un solo producto → Factory Method", "Lo que va a crecer son los **productos**, no las familias (cada producto nuevo toca todas las fábricas)", "Una sola plataforma y sin planes de cambiar"],
+    participantes: [{ rol: "AbstractFactory", clase: "FabricaUI", desc: "Un método de creación por producto de la familia." }, { rol: "ConcreteFactory", clase: "FabricaWin, FabricaMac", desc: "Devuelve solo productos de su familia." }, { rol: "AbstractProduct", clase: "Boton, Casilla", desc: "Interfaces de los productos." }, { rol: "ConcreteProduct", clase: "BotonWin, CasillaMac...", desc: "Un producto por familia." }, { rol: "Client", clase: "Formulario", desc: "Solo conoce las interfaces (diap. 39)." }],
+    uml: { clases: [
+      { id: "AF", nombre: "FabricaUI", tipo: "interface", x: 40, y: 40, w: 260, atribs: [], metodos: ["+crearBoton(): Boton", "+crearCasilla(): Casilla"] },
+      { id: "F1", nombre: "FabricaWin", tipo: "class", x: 40, y: 300, w: 260, atribs: [], metodos: ["+crearBoton()", "+crearCasilla()"] },
+      { id: "PA", nombre: "Boton", tipo: "interface", x: 400, y: 40, w: 200, atribs: [], metodos: ["+pintar()"] },
+      { id: "PB", nombre: "Casilla", tipo: "interface", x: 660, y: 40, w: 200, atribs: [], metodos: ["+pintar()"] },
+      { id: "A1", nombre: "BotonWin", tipo: "class", x: 400, y: 300, w: 200, atribs: [], metodos: ["+pintar()"] },
+      { id: "B1", nombre: "CasillaWin", tipo: "class", x: 660, y: 300, w: 200, atribs: [], metodos: ["+pintar()"] },
+      { id: "CL", nombre: "Formulario", tipo: "class", x: 400, y: 440, w: 460, atribs: ["−boton: Boton", "−casilla: Casilla"], metodos: ["+Formulario(f: FabricaUI)"] }
+    ], rel: [{ de: "F1", a: "AF", tipo: "implementa" }, { de: "A1", a: "PA", tipo: "implementa" }, { de: "B1", a: "PB", tipo: "implementa" }, { de: "F1", a: "A1", tipo: "dep", etiqueta: "«crea»" }, { de: "F1", a: "B1", tipo: "dep", etiqueta: "«crea»" }, { de: "CL", a: "AF", tipo: "dep", etiqueta: "«usa»" }] },
+    anim: [
+      { nota: "La única decisión concreta se toma **una vez**: `fabricaSegunSistema(\"win\")` devuelve `new FabricaWin()`.", resalta: ["F1"], linea: "return so.equals(\"mac\") ? new FabricaMac() : new FabricaWin();" },
+      { nota: "El cliente recibe la fábrica por el constructor. Solo sabe que es una `FabricaUI`.", resalta: ["CL", "AF"], msg: { de: "CL", a: "AF", texto: "Formulario(fabrica)" }, linea: "Formulario(FabricaUI fabrica)" },
+      { nota: "Pide un botón a la fábrica.", resalta: ["CL", "F1"], msg: { de: "CL", a: "F1", texto: "crearBoton()" }, linea: "boton = fabrica.crearBoton();" },
+      { nota: "`FabricaWin` devuelve un `BotonWin`. El cliente lo guarda como `Boton`.", resalta: ["F1", "A1"], msg: { de: "F1", a: "A1", texto: "new" }, linea: "public Boton crearBoton()     { return new BotonWin(); }" },
+      { nota: "Pide la casilla: la misma fábrica garantiza la **misma familia**.", resalta: ["CL", "F1", "B1"], msg: { de: "F1", a: "B1", texto: "new" }, linea: "casilla = fabrica.crearCasilla();" },
+      { nota: "El formulario pinta sus piezas: una fila completa de la tabla.", resalta: ["CL", "PA", "PB"], linea: "System.out.println(boton.pintar());", out: "[Win] botón Aceptar" },
+      { nota: "Con `FabricaMac` el código del formulario sería idéntico y saldría `(Mac) ...`.", resalta: ["CL"], out: "[Win] casilla ☐ Recordarme" }
+    ],
+    java: "M3_AbstractFactory.java", salida: "m3_abstract_factory",
+    mundo: [{ que: "`DocumentBuilderFactory.newInstance()`", texto: "A pesar del nombre, es una Abstract Factory: crea parsers de la familia configurada." }, { que: "Diap. 41: DAO por base de datos", texto: "Conexión + DAOs compatibles por motor (MySQL, Oracle)." }, { que: "Temas claro / oscuro", texto: "Botón, fondo y texto que deben combinar." }, { que: "Diap. 42: pizzería", texto: "La tienda usa Factory Method y la fábrica de ingredientes es Abstract Factory." }],
+    trampas: [{ t: "El traidor", d: "`FabricaWin` que devuelve `CasillaMac` compila (es una `Casilla`) y rompe la garantía. La familia la protege el diseñador, no el compilador." }, { t: "Sin familias no es Abstract Factory", d: "Una fábrica simple declarada `abstract` no se convierte en Abstract Factory por arte de magia." }, { t: "Productos nuevos caros", d: "Añadir `Menu` obliga a tocar la interfaz y todas las fábricas concretas. Familias nuevas, en cambio, son solo clases nuevas." }],
+    relacionados: ["Se implementa con Factory Methods (diap. 41)", "La fábrica concreta suele ser Singleton (diap. 41)", "Puede fabricar clonando Prototypes (diap. 77)"]
+  },
+  {
+    id: "builder", nombre: "Builder", frase: "Paso a paso y completo", icono: "🥪", mision: 4,
+    pregunta: "¿Cómo se monta un objeto complejo?", tipo: "objeto",
+    intencion: "Separar la construcción de un objeto complejo de su representación, de forma que el mismo proceso de construcción pueda crear representaciones diferentes.",
+    problema: "`new Casa(4, 2, 4, true, null, null, null)`: ¿qué era el `true`? ¿Qué son los `null`? Con doce opciones, doce sobrecargas (constructor telescópico, diap. 50) o 4096 subclases (diap. 49).",
+    analogia: { titulo: "La casa paso a paso", texto: "Muros, puertas, ventanas, tejado; opcionales el garaje, la piscina, el jardín. El mismo plan de obra (el Director) con distintos constructores da casas distintas. Y nadie se muda hasta que la casa está terminada." },
+    cuando: ["Constructor con una larga lista de parámetros, muchos opcionales (diap. 68)", "Muchas sobrecargas del constructor", "El algoritmo de construcción debe ser independiente de las partes y permitir varias representaciones"],
+    cuandoNo: ["Dos o tres parámetros, todos obligatorios: constructor normal", "No hay pasos ni opciones: sobra", "Builder añade clases (diap. 69): si no compensa, no"],
+    participantes: [{ rol: "Builder", clase: "SandwichBuilder", desc: "Declara los pasos (`ponerPan`, `ponerRelleno`, `ponerSalsa`) y `getSandwich()`." }, { rol: "ConcreteBuilder", clase: "VegetalBuilder, PolloBuilder", desc: "Decide con qué se hace cada paso y guarda el producto." }, { rol: "Director", clase: "Cocinero", desc: "Conoce el orden de los pasos; no sabe de ingredientes." }, { rol: "Product", clase: "Sandwich", desc: "El objeto complejo construido." }],
+    uml: { clases: [
+      { id: "DI", nombre: "Cocinero", tipo: "class", x: 40, y: 60, w: 260, atribs: ["−builder: SandwichBuilder"], metodos: ["+preparar()"] },
+      { id: "BU", nombre: "SandwichBuilder", tipo: "interface", x: 440, y: 40, w: 300, atribs: [], metodos: ["+ponerPan()", "+ponerRelleno()", "+ponerSalsa()", "+getSandwich(): Sandwich"] },
+      { id: "CB", nombre: "VegetalBuilder", tipo: "class", x: 440, y: 320, w: 300, atribs: ["−s: Sandwich"], metodos: ["+ponerPan() ...", "+getSandwich()"] },
+      { id: "PR", nombre: "Sandwich", tipo: "class", x: 60, y: 340, w: 240, atribs: ["−pan, relleno, salsa"], metodos: ["+toString()"] }
+    ], rel: [{ de: "DI", a: "BU", tipo: "asoc", etiqueta: "builder" }, { de: "CB", a: "BU", tipo: "implementa" }, { de: "CB", a: "PR", tipo: "dep", etiqueta: "«crea»" }] },
+    anim: [
+      { nota: "El cliente crea el ConcreteBuilder: `new VegetalBuilder()`.", resalta: ["CB"], linea: "SandwichBuilder veg = new VegetalBuilder();" },
+      { nota: "Y el Director con ese builder: `new Cocinero(veg)`.", resalta: ["DI", "CB"], msg: { de: "DI", a: "BU", texto: "builder = veg" }, linea: "Cocinero(SandwichBuilder b)" },
+      { nota: "`preparar()`: el Director ejecuta los pasos **en orden**, sin saber con qué.", resalta: ["DI", "BU"], msg: { de: "DI", a: "BU", texto: "ponerPan()" }, linea: "builder.ponerPan();" },
+      { nota: "El ConcreteBuilder decide el ingrediente: pan integral.", resalta: ["CB", "PR"], msg: { de: "CB", a: "PR", texto: "setPan(\"integral\")" }, linea: "public void ponerPan()     { s.setPan(\"integral\"); }" },
+      { nota: "Siguen relleno y salsa, siempre por el Director.", resalta: ["DI", "BU", "CB"], msg: { de: "DI", a: "BU", texto: "ponerRelleno(), ponerSalsa()" }, linea: "builder.ponerSalsa();" },
+      { nota: "El cliente pide el resultado **al builder**, no al director. Sale completo.", resalta: ["CB", "PR"], msg: { de: "CB", a: "PR", texto: "getSandwich()" }, linea: "System.out.println(veg.getSandwich());", out: "Sándwich de verduras a la plancha con pan integral y salsa hummus" },
+      { nota: "Con `PolloBuilder` y el mismo `Cocinero`: otra representación, mismo proceso.", resalta: ["DI"], out: "Sándwich de pollo con pan blanco y salsa mayonesa" }
+    ],
+    java: "M4_Builder.java", salida: "m4_builder",
+    mundo: [{ que: "`StringBuilder.append(...)`", texto: "Cada paso devuelve `this`; `toString()` entrega el producto." }, { que: "`HttpRequest.newBuilder().uri(...).GET().build()`", texto: "El Builder fluido del JDK 11." }, { que: "`Calendar.Builder`, `Locale.Builder`", texto: "Builders del JDK." }, { que: "Lombok `@Builder`", texto: "Genera el Builder fluido automáticamente." }],
+    trampas: [{ t: "JavaBeans no es Builder", d: "Constructor vacío + setters deja el objeto a medias y mutable. Builder lo entrega completo en `build()`, donde además puede validar." }, { t: "Un paso que devuelve `void`", d: "En un builder fluido todos los pasos devuelven `this`, o la cadena se rompe." }, { t: "Director obligatorio", d: "En el Builder moderno el cliente hace de director. GoF lo separa para reutilizar secuencias de pasos." }],
+    relacionados: ["Abstract Factory devuelve el producto de golpe; Builder, paso a paso (diap. 57)", "Lo que construye suele ser un Composite (diap. 57)", "El Director puede ser Singleton"]
+  },
+  {
+    id: "prototype", nombre: "Prototype", frase: "Copia y retoca", icono: "🧬", mision: 5,
+    pregunta: "¿De qué objeto se parte?", tipo: "objeto",
+    intencion: "Especificar los tipos de objetos a crear por medio de una instancia prototípica, y crear nuevos objetos copiando ese prototipo.",
+    problema: "`Usuario u2 = u1;` no copia nada: dos nombres para el mismo objeto. Y copiar campo a campo con setters es tedioso, frágil y no llega a los privados (diap. 72). Quien mejor sabe copiar un objeto es **el propio objeto**.",
+    analogia: { titulo: "La mitosis", texto: "La célula original actúa como prototipo y asume un papel activo en crear la copia. No hay una fábrica externa de células." },
+    cuando: ["Tu código no debe depender de las clases concretas de lo que copia (diap. 75)", "Subclases que solo se diferencian en cómo inicializan sus objetos", "Construir es caro y copiar es barato: 200 enemigos por oleada, plantillas de documento"],
+    cuandoNo: ["Un objeto simple con constructor claro: `new`", "Quieres un objeto limpio, sin estado heredado", "Hay grafos cíclicos dentro: la copia profunda se complica"],
+    participantes: [{ rol: "Prototype", clase: "Usuario (Cloneable)", desc: "Declara la interfaz para clonarse." }, { rol: "ConcretePrototype", clase: "Usuario.clone()", desc: "Implementa la copia (y decide si es superficial o profunda)." }, { rol: "Client", clase: "main / registro de prototipos", desc: "Crea objetos pidiéndole a un prototipo que se clone." }],
+    uml: { clases: [
+      { id: "CL", nombre: "Cliente", tipo: "class", x: 40, y: 60, w: 240, atribs: ["−prototipo: Usuario"], metodos: ["+operacion()"] },
+      { id: "PR", nombre: "Usuario", tipo: "class", x: 460, y: 40, w: 360, atribs: ["−nombre: String", "−edad: int", "−roles: List<String>"], metodos: ["+clone(): Usuario", "+clonProfundo(): Usuario"] },
+      { id: "LI", nombre: "ArrayList<String>", tipo: "class", x: 460, y: 360, w: 360, atribs: ["«roles»"], metodos: [] }
+    ], rel: [{ de: "CL", a: "PR", tipo: "asoc", etiqueta: "prototipo" }, { de: "PR", a: "LI", tipo: "asoc", etiqueta: "roles" }] },
+    anim: [
+      { nota: "`original` es Ramón (20) con la lista `[alumno]`.", resalta: ["PR", "LI"], linea: "Usuario original = new Usuario(\"Ramón\", 20);" },
+      { nota: "`alias = original` **no copia**: dos nombres, un objeto. Cambiar la edad por `alias` cambia el original.", resalta: ["CL", "PR"], msg: { de: "CL", a: "PR", texto: "alias.setEdad(21)" }, linea: "Usuario alias = original;", out: "Ramón (21) [alumno]" },
+      { nota: "`copia = original.clone()`: copia **superficial**. `edad` se duplica, pero `roles` apunta a la **misma** lista.", resalta: ["CL", "PR", "LI"], msg: { de: "CL", a: "PR", texto: "clone()" }, linea: "return (Usuario) super.clone();" },
+      { nota: "`copia.addRol(\"admin\")` escribe en la lista compartida: el original también lo ve.", resalta: ["PR", "LI"], msg: { de: "PR", a: "LI", texto: "add(\"admin\")" }, linea: "copia.addRol(\"admin\");", out: "Ramón (21) [alumno, admin]" },
+      { nota: "La copia sí tiene su propia edad (30).", resalta: ["PR"], out: "Ramón (30) [alumno, admin]" },
+      { nota: "`clonProfundo()` crea además una lista nueva: ahora añadir `becario` a la copia no toca el original.", resalta: ["PR", "LI"], msg: { de: "PR", a: "LI", texto: "new ArrayList<>(roles)" }, linea: "u.roles = new ArrayList<>(roles);", out: "Ramón (21) [alumno, admin]" },
+      { nota: "La copia profunda es independiente.", resalta: ["CL"], out: "Ramón (21) [alumno, admin, becario]" }
+    ],
+    java: "M5_Prototype.java", salida: "m5_prototype",
+    mundo: [{ que: "`Object.clone()` / `Cloneable`", texto: "El mecanismo del JDK: copia superficial por defecto." }, { que: "Spring `scope=\"prototype\"`", texto: "Instancia nueva por petición." }, { que: "Diap. 78: `TvPrototype` con `HashMap`", texto: "Registro de prototipos: un televisor tipo por modelo." }, { que: "Motores de juegos", texto: "Configurar un enemigo y clonar 199." }],
+    trampas: [{ t: "Superficial vs profunda", d: "`super.clone()` copia referencias: listas y objetos internos quedan compartidos. Es el error número uno." }, { t: "`b = a` no es copiar", d: "Es un alias: el mismo objeto con dos nombres." }, { t: "`Cloneable` es incómodo", d: "Effective Java (ítem 13) prefiere un constructor de copia `new Usuario(otro)`. El patrón es la idea, no la interfaz." }],
+    relacionados: ["Abstract Factory puede guardar prototipos y clonarlos (diap. 77)", "Composite y Decorator se benefician de clonar estructuras montadas (diap. 77)", "Factory Method: la otra forma de crear sin conocer la clase"]
+  }
+];
+
+// Decisor: árbol de preguntas. Cada nodo: {q, ops:[{t, a: idNodo | "=patronId" | "=ninguno"}]}
+var DECISOR = {
+  inicio: { q: "¿Qué te está doliendo al crear objetos?", ops: [
+    { t: "Hay varias copias de algo que debería ser único", a: "unico" },
+    { t: "Un `new` de clase concreta en medio de la lógica, y la clase cambia", a: "cambia" },
+    { t: "Un constructor con muchos parámetros, opciones y `null`", a: "builder" },
+    { t: "Tengo que copiar objetos ya configurados", a: "copia" },
+    { t: "Nada: la clase es simple y se crea con `new` sin problemas", a: "=ninguno" } ] },
+  unico: { q: "¿Existe de verdad **uno solo** en todo el programa (una impresora, un fichero de log)?", ops: [
+    { t: "Sí, es un recurso único por naturaleza", a: "unico2" },
+    { t: "No, es que quiero acceder desde cualquier sitio", a: "=inyeccion" } ] },
+  unico2: { q: "¿Tiene estado que cambie y que los tests necesiten sustituir?", ops: [
+    { t: "No, es de solo lectura o es el propio recurso", a: "=singleton" },
+    { t: "Sí, cambia y los tests lo sufren", a: "=inyeccion" } ] },
+  cambia: { q: "¿Lo que varía es **un** producto o una **familia** de productos que deben combinar?", ops: [
+    { t: "Un producto (el transporte, el enemigo, el documento)", a: "fm" },
+    { t: "Una familia (botón + casilla + menú del mismo tema)", a: "=abstract-factory" } ] },
+  fm: { q: "¿Hay lógica común en una clase base y quieres que las **subclases** decidan qué crear?", ops: [
+    { t: "Sí: herencia con un paso variable", a: "=factory-method" },
+    { t: "No hay subclases; solo quiero centralizar los `new` en un sitio", a: "=simple" } ] },
+  builder: { q: "¿Cuántos parámetros opcionales?", ops: [
+    { t: "Cuatro o más, con combinaciones", a: "=builder" },
+    { t: "Uno o dos", a: "=ninguno" } ] },
+  copia: { q: "¿Copiar es más barato que construir, o no conoces la clase concreta de lo que copias?", ops: [
+    { t: "Sí, alguna de las dos", a: "=prototype" },
+    { t: "No: es un objeto simple y quiero uno limpio", a: "=ninguno" } ] }
+};
+var DECISOR_FIN = {
+  "ninguno": { titulo: "Ningún patrón: `new`", texto: "Un patrón que no resuelve un problema solo añade clases (cargo cult, Cornell CS2110). Escribe el constructor más claro posible y sigue." },
+  "inyeccion": { titulo: "Inyección de dependencias, no Singleton", texto: "Crea el objeto una vez en el arranque y pásalo como parámetro a quien lo necesite. En los tests pasas uno de pega. Querer acceso global no justifica limitar a una instancia." },
+  "simple": { titulo: "Fábrica simple (no es un patrón GoF)", texto: "Un método estático `crear(tipo)` con `if/else` centraliza los `new`. Útil y honesto, mientras no lo llames Factory Method. Si mañana aparecen subclases con lógica común, conviértelo." }
+};
+
+// Logros
+var LOGROS = [
+  { id: "primera", icono: "🌱", t: "Primer paso", d: "Completa tu primer reto en el Dojo" },
+  { id: "racha10", icono: "🔥", t: "En racha", d: "10 aciertos seguidos en el Dojo" },
+  { id: "animacion5", icono: "🎬", t: "Director de cine", d: "Reproduce la animación de los cinco patrones" },
+  { id: "decisor", icono: "🧭", t: "Brújula", d: "Usa el Decisor y llega a «ningún patrón»" },
+  { id: "baraja20", icono: "🃏", t: "Memoria de elefante", d: "20 tarjetas en la caja 3 de la Baraja" },
+  { id: "escape", icono: "🔓", t: "Las cinco llaves", d: "Escapa de la fábrica" },
+  { id: "escape5", icono: "⚡", t: "Houdini", d: "Escapa en menos de 5 minutos" },
+  { id: "maestro", icono: "🏆", t: "Maestro de patrones", d: "Dojo 50 retos, Baraja 20 en caja 3 y escape conseguido" }
+];
+
+var JAVA = {"M0_Ladrillos.java": "// Misión 0 · Los ladrillos: clase normal, clase abstracta e interfaz.\n// Compilar y ejecutar:  javac M0_Ladrillos.java && java M0_Ladrillos\n// (es el ejemplo de las diapositivas 16-20 del profesor, con una vuelta de tuerca: la lista polimórfica)\n\nabstract class Vehiculo {\n    public void encender() { System.out.println(\"El vehículo está encendido.\"); }   // concreto\n    public abstract void acelerar();                                                  // abstracto: lo pone cada hijo\n    public void detener() { System.out.println(\"El vehículo se ha detenido.\"); }\n}\n\ninterface Electricidad {\n    void cargarBateria();          // en una interfaz todo es public abstract\n}\n\nclass Auto extends Vehiculo {\n    public void acelerar() { System.out.println(\"El auto está acelerando.\"); }\n}\n\nclass Bicicleta extends Vehiculo {\n    public void acelerar() { System.out.println(\"La bicicleta está acelerando.\"); }\n}\n\nclass AutoElectrico extends Vehiculo implements Electricidad {\n    public void acelerar() { System.out.println(\"El auto eléctrico está acelerando.\"); }\n    public void cargarBateria() { System.out.println(\"Cargando la batería del auto eléctrico.\"); }\n}\n\npublic class M0_Ladrillos {\n    public static void main(String[] args) {\n        Vehiculo[] garaje = { new Auto(), new Bicicleta(), new AutoElectrico() };\n        for (Vehiculo v : garaje) {              // polimorfismo: el mismo bucle, tres comportamientos\n            v.encender();\n            v.acelerar();\n            v.detener();\n            if (v instanceof Electricidad) {     // solo los eléctricos saben cargarse\n                ((Electricidad) v).cargarBateria();\n            }\n            System.out.println();\n        }\n        // Vehiculo v = new Vehiculo();   // ERROR de compilación: una clase abstracta no se instancia\n    }\n}\n", "M1_Singleton.java": "// Misión 1 · Singleton: \"solo puede quedar uno\".\n// Compilar y ejecutar:  javac M1_Singleton.java && java M1_Singleton\n\n// --- Versión básica (perezosa, un solo hilo) --------------------------------------------------\nfinal class Configuracion {\n    private static Configuracion instancia;          // la ÚNICA instancia, guardada en la propia clase\n    private String idioma = \"es\";\n\n    private Configuracion() {                        // constructor PRIVADO: nadie hace new desde fuera\n        System.out.println(\"Creando la configuración\");\n    }\n\n    public static Configuracion getInstancia() {     // punto de acceso global\n        if (instancia == null) {                     // perezoso: se crea la primera vez que se pide\n            instancia = new Configuracion();\n        }\n        return instancia;\n    }\n\n    public String getIdioma() { return idioma; }\n    public void setIdioma(String idioma) { this.idioma = idioma; }\n}\n\n// --- Versión segura entre hilos: el \"holder\" perezoso (idiom de Bill Pugh) ---------------------\nfinal class Registro {\n    private Registro() { }\n    private static class Holder {                    // la JVM carga la clase interna la primera vez que se usa\n        static final Registro INSTANCIA = new Registro();   // y garantiza que se inicializa UNA vez, sin locks\n    }\n    public static Registro getInstancia() { return Holder.INSTANCIA; }\n    private int lineas = 0;\n    public void log(String msg) { lineas++; System.out.println(\"[\" + lineas + \"] \" + msg); }\n}\n\n// --- Versión con enum (la que recomienda Effective Java): serialización y reflexión a prueba ---\nenum Reloj {\n    INSTANCIA;\n    private long tics = 0;\n    public long tic() { return ++tics; }\n}\n\npublic class M1_Singleton {\n    public static void main(String[] args) {\n        Configuracion a = Configuracion.getInstancia();   // aquí se imprime \"Creando la configuración\"\n        Configuracion b = Configuracion.getInstancia();   // aquí NO: ya existe\n        a.setIdioma(\"en\");\n        System.out.println(b.getIdioma());                // \"en\": a y b son el mismo objeto\n        System.out.println(a == b);                       // true\n\n        Registro.getInstancia().log(\"arranque\");\n        Registro.getInstancia().log(\"fin\");               // [2] fin: el contador vive en la única instancia\n\n        Reloj.INSTANCIA.tic();\n        System.out.println(Reloj.INSTANCIA.tic());        // 2\n    }\n}\n", "M2_FactoryMethod.java": "// Misión 2 · Factory Method: \"la fábrica de enemigos\" (el ejemplo Mario de las diapositivas 23-28).\n// Compilar y ejecutar:  javac M2_FactoryMethod.java && java M2_FactoryMethod\n\n// Product\ninterface Enemigo {\n    String atacar();\n}\n\n// ConcreteProduct\nclass Goomba implements Enemigo { public String atacar() { return \"Goomba embiste\"; } }\nclass Koopa  implements Enemigo { public String atacar() { return \"Koopa lanza su caparazón\"; } }\nclass Boo    implements Enemigo { public String atacar() { return \"Boo asusta\"; } }\n\n// Creator: tiene la lógica común (la oleada) y DELEGA en las subclases qué enemigo crear\nabstract class Nivel {\n    protected abstract Enemigo crearEnemigo();        // <- el método de fabricación (factory method)\n\n    public void oleada(int n) {                       // código que usa el producto sin saber su clase concreta\n        for (int i = 1; i <= n; i++) {\n            Enemigo e = crearEnemigo();\n            System.out.println(i + \": \" + e.atacar());\n        }\n    }\n}\n\n// ConcreteCreator: cada uno decide qué instanciar\nclass NivelPradera  extends Nivel { protected Enemigo crearEnemigo() { return new Goomba(); } }\nclass NivelCastillo extends Nivel { protected Enemigo crearEnemigo() { return new Boo(); } }\nclass NivelMixto    extends Nivel {\n    private int turno = 0;\n    protected Enemigo crearEnemigo() {                // alterna: la decisión vive en la subclase, no en el bucle\n        turno++;\n        return (turno % 2 == 1) ? new Koopa() : new Goomba();\n    }\n}\n\n// --- Lo que NO es Factory Method: la \"fábrica simple\" (diapositiva 34 del profesor) -----------\n// Útil, pero es un if/else centralizado: para añadir un enemigo hay que tocar este método.\nclass FabricaSimple {\n    static Enemigo crear(String tipo) {\n        if (tipo.equals(\"goomba\")) return new Goomba();\n        if (tipo.equals(\"koopa\"))  return new Koopa();\n        if (tipo.equals(\"boo\"))    return new Boo();\n        throw new IllegalArgumentException(\"Enemigo desconocido: \" + tipo);\n    }\n}\n\npublic class M2_FactoryMethod {\n    public static void main(String[] args) {\n        Nivel pradera = new NivelPradera();\n        pradera.oleada(2);\n        Nivel castillo = new NivelCastillo();\n        castillo.oleada(1);\n        Nivel mixto = new NivelMixto();\n        mixto.oleada(3);\n        System.out.println(FabricaSimple.crear(\"koopa\").atacar());\n    }\n}\n", "M3_AbstractFactory.java": "// Misión 3 · Abstract Factory: \"familias que combinan\" (interfaz gráfica Windows / Mac, diapositiva 45).\n// Compilar y ejecutar:  javac M3_AbstractFactory.java && java M3_AbstractFactory\n\n// AbstractProduct A y B\ninterface Boton   { String pintar(); }\ninterface Casilla { String pintar(); }\n\n// ConcreteProduct: familia Windows\nclass BotonWin   implements Boton   { public String pintar() { return \"[Win] botón Aceptar\"; } }\nclass CasillaWin implements Casilla { public String pintar() { return \"[Win] casilla ☐ Recordarme\"; } }\n\n// ConcreteProduct: familia Mac\nclass BotonMac   implements Boton   { public String pintar() { return \"(Mac) botón Aceptar\"; } }\nclass CasillaMac implements Casilla { public String pintar() { return \"(Mac) casilla ◯ Recordarme\"; } }\n\n// AbstractFactory: UN método de fabricación por cada producto de la familia\ninterface FabricaUI {\n    Boton crearBoton();\n    Casilla crearCasilla();\n}\n\n// ConcreteFactory: garantiza que los productos son de la MISMA familia\nclass FabricaWin implements FabricaUI {\n    public Boton crearBoton()     { return new BotonWin(); }\n    public Casilla crearCasilla() { return new CasillaWin(); }\n}\nclass FabricaMac implements FabricaUI {\n    public Boton crearBoton()     { return new BotonMac(); }\n    public Casilla crearCasilla() { return new CasillaMac(); }\n}\n\n// Client: solo conoce las interfaces. Cambiar de familia = cambiar UNA línea (la fábrica que se inyecta).\nclass Formulario {\n    private final Boton boton;\n    private final Casilla casilla;\n    Formulario(FabricaUI fabrica) {\n        boton = fabrica.crearBoton();\n        casilla = fabrica.crearCasilla();\n    }\n    void mostrar() {\n        System.out.println(boton.pintar());\n        System.out.println(casilla.pintar());\n    }\n}\n\npublic class M3_AbstractFactory {\n    static FabricaUI fabricaSegunSistema(String so) {     // la única decisión concreta, en un solo sitio\n        return so.equals(\"mac\") ? new FabricaMac() : new FabricaWin();\n    }\n\n    public static void main(String[] args) {\n        new Formulario(fabricaSegunSistema(\"win\")).mostrar();\n        new Formulario(fabricaSegunSistema(\"mac\")).mostrar();\n    }\n}\n", "M4_Builder.java": "// Misión 4 · Builder: \"paso a paso\" (sándwiches, diapositivas 60-67, y el builder fluido de Effective Java).\n// Compilar y ejecutar:  javac M4_Builder.java && java M4_Builder\n\n// ---------- A) Builder GoF: Builder + ConcreteBuilder + Director + Product --------------------\nclass Sandwich {                                   // Product\n    private String pan, relleno, salsa;\n    void setPan(String p) { pan = p; }\n    void setRelleno(String r) { relleno = r; }\n    void setSalsa(String s) { salsa = s; }\n    public String toString() { return \"Sándwich de \" + relleno + \" con pan \" + pan + \" y salsa \" + salsa; }\n}\n\ninterface SandwichBuilder {                        // Builder: los PASOS, sin decir con qué\n    void ponerPan();\n    void ponerRelleno();\n    void ponerSalsa();\n    Sandwich getSandwich();\n}\n\nclass VegetalBuilder implements SandwichBuilder {  // ConcreteBuilder 1\n    private final Sandwich s = new Sandwich();\n    public void ponerPan()     { s.setPan(\"integral\"); }\n    public void ponerRelleno() { s.setRelleno(\"verduras a la plancha\"); }\n    public void ponerSalsa()   { s.setSalsa(\"hummus\"); }\n    public Sandwich getSandwich() { return s; }\n}\n\nclass PolloBuilder implements SandwichBuilder {    // ConcreteBuilder 2\n    private final Sandwich s = new Sandwich();\n    public void ponerPan()     { s.setPan(\"blanco\"); }\n    public void ponerRelleno() { s.setRelleno(\"pollo\"); }\n    public void ponerSalsa()   { s.setSalsa(\"mayonesa\"); }\n    public Sandwich getSandwich() { return s; }\n}\n\nclass Cocinero {                                   // Director: conoce el ORDEN de los pasos, no los ingredientes\n    private final SandwichBuilder builder;\n    Cocinero(SandwichBuilder b) { builder = b; }\n    void preparar() {\n        builder.ponerPan();\n        builder.ponerRelleno();\n        builder.ponerSalsa();\n    }\n}\n\n// ---------- B) Builder fluido (Effective Java): contra el \"constructor telescópico\" ------------\nfinal class Pizza {\n    private final String tamano;                   // obligatorio\n    private final boolean queso, jamon, picante;   // opcionales\n    private Pizza(Builder b) { tamano = b.tamano; queso = b.queso; jamon = b.jamon; picante = b.picante; }\n    public String toString() {\n        return \"Pizza \" + tamano + (queso ? \" +queso\" : \"\") + (jamon ? \" +jamón\" : \"\") + (picante ? \" +picante\" : \"\");\n    }\n    static class Builder {\n        private final String tamano;\n        private boolean queso, jamon, picante;\n        Builder(String tamano) { this.tamano = tamano; }\n        Builder conQueso()   { queso = true;   return this; }   // devuelve this: se encadenan\n        Builder conJamon()   { jamon = true;   return this; }\n        Builder picante()    { picante = true; return this; }\n        Pizza build()        { return new Pizza(this); }        // el producto se entrega COMPLETO\n    }\n}\n\npublic class M4_Builder {\n    public static void main(String[] args) {\n        SandwichBuilder veg = new VegetalBuilder();\n        new Cocinero(veg).preparar();\n        System.out.println(veg.getSandwich());\n\n        SandwichBuilder pollo = new PolloBuilder();\n        new Cocinero(pollo).preparar();\n        System.out.println(pollo.getSandwich());\n\n        Pizza p = new Pizza.Builder(\"grande\").conQueso().picante().build();\n        System.out.println(p);\n        System.out.println(new Pizza.Builder(\"mediana\").build());\n    }\n}\n", "M5_Prototype.java": "// Misión 5 · Prototype: \"clónalo\" (el Usuario de las diapositivas 72-74, y la trampa de la copia superficial).\n// Compilar y ejecutar:  javac M5_Prototype.java && java M5_Prototype\nimport java.util.ArrayList;\nimport java.util.List;\n\nclass Usuario implements Cloneable {               // Prototype: declara cómo pedirle una copia\n    private String nombre;\n    private int edad;\n    private List<String> roles = new ArrayList<>(); // ¡un objeto dentro del objeto!\n\n    Usuario(String nombre, int edad) { this.nombre = nombre; this.edad = edad; }\n    void setEdad(int e) { edad = e; }\n    void addRol(String r) { roles.add(r); }\n\n    @Override\n    public Usuario clone() {                        // copia SUPERFICIAL: copia los campos tal cual\n        try {\n            return (Usuario) super.clone();         // nombre y edad se copian; roles apunta a la MISMA lista\n        } catch (CloneNotSupportedException e) {\n            throw new AssertionError(e);\n        }\n    }\n\n    public Usuario clonProfundo() {                 // copia PROFUNDA: también se copia lo de dentro\n        Usuario u = clone();\n        u.roles = new ArrayList<>(roles);\n        return u;\n    }\n\n    public String toString() { return nombre + \" (\" + edad + \") \" + roles; }\n}\n\npublic class M5_Prototype {\n    public static void main(String[] args) {\n        Usuario original = new Usuario(\"Ramón\", 20);\n        original.addRol(\"alumno\");\n\n        Usuario alias = original;                   // NO es una copia: dos nombres para el mismo objeto\n        alias.setEdad(21);\n        System.out.println(original);               // Ramón (21) [alumno]\n\n        Usuario copia = original.clone();           // copia superficial\n        copia.setEdad(30);\n        copia.addRol(\"admin\");                      // ¡la lista es compartida!\n        System.out.println(original);               // Ramón (21) [alumno, admin]\n        System.out.println(copia);                  // Ramón (30) [alumno, admin]\n\n        Usuario profunda = original.clonProfundo();\n        profunda.addRol(\"becario\");\n        System.out.println(original);               // Ramón (21) [alumno, admin]\n        System.out.println(profunda);               // Ramón (21) [alumno, admin, becario]\n    }\n}\n"};
+var SALIDAS = {"m0_ladrillos": ["El vehículo está encendido.", "El auto está acelerando.", "El vehículo se ha detenido.", "", "El vehículo está encendido.", "La bicicleta está acelerando.", "El vehículo se ha detenido.", "", "El vehículo está encendido.", "El auto eléctrico está acelerando.", "El vehículo se ha detenido.", "Cargando la batería del auto eléctrico.", ""], "m1_singleton": ["Creando la configuración", "en", "true", "[1] arranque", "[2] fin", "2"], "m1_soyunico": ["Mi nombre es: Ricardo Moya", "No se puede crear el objeto Ramón Invarato porque ya existe un objeto de la clase SoyUnico", "Ricardo Moya", "Ricardo Moya"], "m2_factory_method": ["1: Goomba embiste", "2: Goomba embiste", "1: Boo asusta", "1: Koopa lanza su caparazón", "2: Goomba embiste", "3: Koopa lanza su caparazón", "Koopa lanza su caparazón"], "m3_abstract_factory": ["[Win] botón Aceptar", "[Win] casilla ☐ Recordarme", "(Mac) botón Aceptar", "(Mac) casilla ◯ Recordarme"], "m4_builder": ["Sándwich de verduras a la plancha con pan integral y salsa hummus", "Sándwich de pollo con pan blanco y salsa mayonesa", "Pizza grande +queso +picante", "Pizza mediana"], "m5_prototype": ["Ramón (21) [alumno]", "Ramón (21) [alumno, admin]", "Ramón (30) [alumno, admin]", "Ramón (21) [alumno, admin]", "Ramón (21) [alumno, admin, becario]"]};
+var MISIONES = [{
+  tema: "1a", num: 0, titulo: "Los ladrillos: clases, abstractas e interfaces",
+  intro: "Antes de construir con patrones hay que dominar los ladrillos: **clase normal**, **clase abstracta** e **interfaz**, y entender qué problema resuelven los patrones de **creación**. Diez minutos y estás listo.",
+  niveles: [
+    { id: "n1", titulo: "Clase, abstracta, interfaz", icono: "🧱", ejercicios: [
+      { t: "quiz", q: "¿Qué pasa al compilar `Vehiculo v = new Vehiculo();` si `Vehiculo` es una clase **abstracta**?", ops: ["Error de compilación: una clase abstracta no se puede instanciar", "Compila, pero falla al ejecutar", "Compila y crea un vehículo genérico"], ok: 0, exp: "Diapositiva 13: las clases abstractas **no se pueden instanciar directamente**. Sirven de molde para sus hijas; solo se crean objetos de las clases concretas (`Auto`, `Bicicleta`...)." },
+      { t: "hueco", q: "Completa la clase abstracta `Vehiculo` (diap. 17): un método con cuerpo y otro que deben escribir las hijas.", code: "___ class Vehiculo {\n    public void encender() { System.out.println(\"Encendido\"); }\n    public ___ void acelerar();\n}", huecos: ["abstract", "abstract"], chips: ["interface", "static", "final"], exp: "`abstract class` para la clase y `abstract` para el método sin cuerpo (fíjate en que termina en `;`). Si una clase tiene al menos un método abstracto, la clase debe ser abstracta." },
+      { t: "clasifica", q: "¿De quién es cada afirmación?", cajas: ["Clase normal", "Clase abstracta", "Interfaz"], items: [["Se puede instanciar con `new`", 0], ["Puede tener métodos con cuerpo y métodos sin cuerpo", 1], ["Todos sus métodos son implícitamente `public abstract`", 2], ["Una clase puede implementar varias a la vez", 2], ["No se instancia, pero puede tener atributos y constructor", 1], ["Se hereda con `extends`, de una sola", 0]], exp: "Diapositiva 15: instanciación (solo la normal), herencia (una sola clase padre, pero muchas interfaces) y métodos (la interfaz no tiene cuerpo; la abstracta mezcla)." },
+      { t: "caza", q: "Hay una línea que **no compila**. ¿Cuál?", code: "abstract class Vehiculo {\n    public abstract void acelerar();\n}\nclass Auto extends Vehiculo {\n    public void acelerar() { System.out.println(\"Auto\"); }\n}\npublic class Main {\n    public static void main(String[] a) {\n        Vehiculo v1 = new Auto();\n        Vehiculo v2 = new Vehiculo();\n        v1.acelerar();\n    }\n}", malas: [9], exp: "`new Vehiculo()` intenta instanciar una clase abstracta. En cambio `Vehiculo v1 = new Auto()` es perfecto: la **variable** es del tipo abstracto y el **objeto** de la clase concreta. Esa combinación es la base de todos los patrones." },
+      { t: "quiz", q: "Con el garaje `{ new Auto(), new Bicicleta(), new AutoElectrico() }` y el bucle de M0_Ladrillos.java, ¿qué imprime `v.acelerar()` en la **segunda** vuelta?", ops: ["La bicicleta está acelerando.", "El auto está acelerando.", "El vehículo está acelerando."], ok: 0, ref: "m0_ladrillos", linea: 5, exp: "Polimorfismo: la variable `v` es `Vehiculo`, pero el método que se ejecuta es el del objeto real (`Bicicleta`). Salida verificada del programa." },
+      { t: "quiz", q: "`interface Electricidad { void cargarBateria(); }`. ¿Puede `AutoElectrico extends Vehiculo implements Electricidad` tener **además** otra interfaz, p. ej. `Conectable`?", ops: ["Sí: una clase hereda de una sola clase, pero implementa tantas interfaces como quiera", "No: solo una interfaz por clase", "Solo si no hereda de ninguna clase"], ok: 0, exp: "Diapositiva 14: las interfaces dan una forma de **herencia múltiple** de contratos. `class AutoElectrico extends Vehiculo implements Electricidad, Conectable` es válido." }
+    ]},
+    { id: "n2", titulo: "Polimorfismo y contratos", icono: "🎭", ejercicios: [
+      { t: "ordena", q: "Ordena el `main` para que use **polimorfismo** y cargue la batería solo si el vehículo es eléctrico.", lineas: ["Vehiculo v = new AutoElectrico();", "v.encender();", "v.acelerar();", "if (v instanceof Electricidad) {", "    ((Electricidad) v).cargarBateria();", "}"], extra: ["v.cargarBateria();"], pista: "`v` es de tipo `Vehiculo`, y `Vehiculo` no tiene `cargarBateria()`: hay que comprobar y convertir.", exp: "`v.cargarBateria()` no compila porque el tipo declarado es `Vehiculo`. Con `instanceof` + cast accedemos al contrato `Electricidad` solo cuando el objeto lo cumple." },
+      { t: "empareja", q: "Une cada palabra con lo que significa.", pares: [["`extends`", "Hereda de UNA clase (normal o abstracta)"], ["`implements`", "Se compromete a cumplir un contrato (interfaz)"], ["`abstract`", "Sin cuerpo: lo escriben las hijas"], ["`instanceof`", "¿Este objeto cumple ese tipo?"], ["Polimorfismo", "Misma llamada, distinto comportamiento según el objeto"]], exp: "Son las cinco piezas que aparecerán en todos los diagramas de patrones: herencia, contrato, método abstracto, comprobación de tipo y polimorfismo." },
+      { t: "quiz", q: "¿Por qué los patrones usan tanto `Vehiculo v = new Auto()` en vez de `Auto v = new Auto()`?", ops: ["Para que el código que usa `v` no dependa de la clase concreta: mañana puede ser una `Bicicleta` sin tocar ese código", "Porque ahorra memoria", "Porque `Auto` no tiene constructor"], ok: 0, exp: "\"Programa contra la interfaz, no contra la implementación\". Es el principio detrás de Factory Method, Abstract Factory, Builder y Prototype: el cliente solo conoce el tipo abstracto." },
+      { t: "quiz", q: "Un método de interfaz en Java 8+ **puede** tener cuerpo si se declara...", ops: ["`default`", "`abstract`", "`virtual`"], ok: 0, mono: true, exp: "Desde Java 8, `default void metodo() { ... }` da una implementación por defecto en la interfaz. Aun así, la idea didáctica de la diapositiva 14 se mantiene: una interfaz es sobre todo un contrato." },
+      { t: "caza", q: "Esta clase **no compila**. ¿Qué línea rompe el contrato?", code: "interface Electricidad {\n    void cargarBateria();\n}\nclass Patinete implements Electricidad {\n    public void encender() { }\n}", malas: [3], pista: "¿Qué prometió `Patinete` al escribir `implements`?", exp: "Al implementar `Electricidad`, `Patinete` **debe** definir `cargarBateria()`. Lo que falta es el método; el compilador lo señala en la declaración de la clase (línea 4). Si no quieres implementarlo, declara la clase `abstract`." }
+    ]},
+    { id: "n3", titulo: "¿Por qué patrones?", icono: "💡", ejercicios: [
+      { t: "quiz", q: "¿Qué es un **patrón de diseño**?", ops: ["Una solución probada y con nombre a un problema de diseño que se repite", "Una librería que se descarga e importa", "Un algoritmo de ordenación"], ok: 0, exp: "Los 23 patrones del libro de Gamma, Helm, Johnson y Vlissides (1994, \"la banda de los cuatro\", GoF) son vocabulario compartido: decir \"aquí va un Builder\" ahorra una hora de explicación." },
+      { t: "quiz", q: "Objetivo de los patrones de **creación** (diap. 2):", ops: ["Abstraer el proceso de crear objetos, para que el sistema no dependa de cómo se crean ni de qué clase concreta son", "Hacer que los objetos se comuniquen mejor", "Organizar clases en jerarquías"], ok: 0, exp: "Creación = \"¿quién hace el `new` y cómo?\". Los estructurales hablan de cómo se componen las clases y los de comportamiento de cómo se reparten responsabilidades (temas 1b y 1c)." },
+      { t: "empareja", q: "Une cada patrón de creación con su idea en una frase (diap. 3).", pares: [["Singleton", "Garantiza una única instancia y da acceso global a ella"], ["Factory Method", "Deja que las subclases decidan qué clase instanciar"], ["Abstract Factory", "Crea familias de objetos relacionados sin nombrar sus clases concretas"], ["Builder", "Construye un objeto complejo paso a paso"], ["Prototype", "Crea objetos clonando una instancia existente"]], exp: "Estas cinco frases son el mapa de la misión. Cuando dudes entre dos patrones, vuelve a ellas." },
+      { t: "quiz", q: "Diapositiva 2: los patrones **de clase** usan la herencia y los **de objeto** delegan en otro objeto. Factory Method es...", ops: ["De clase: la subclase decide con herencia", "De objeto: delega en una fábrica", "Ninguno de los dos"], ok: 0, exp: "Factory Method es el patrón de creación **de clase**: `NivelCastillo extends Nivel` y sobrescribe `crearEnemigo()`. Abstract Factory, Builder y Prototype son de objeto: el cliente **tiene** una fábrica, un builder o un prototipo y delega en él." },
+      { t: "quiz", q: "¿Qué patrón te recuerda esta escena? Un `new House(4, 2, 4, true, null, null, null, ...)` con doce parámetros de los que la mitad van a `null`.", ops: ["Builder", "Singleton", "Prototype"], ok: 0, exp: "Diapositiva 50: el \"constructor telescópico\". Builder (misión 4) lo convierte en pasos con nombre: `.conGaraje().conJardin().build()`." }
+    ]}
+  ],
+  duelo: [
+    { q: "¿Se puede hacer `new` de una clase abstracta?", ops: ["No", "Sí", "Solo con cast"], ok: 0 },
+    { q: "¿Se puede hacer `new` de una interfaz?", ops: ["No", "Sí", "Solo en Java 8+"], ok: 0 },
+    { q: "Heredar de una clase:", ops: ["extends", "implements", "inherits"], ok: 0, mono: true },
+    { q: "Cumplir una interfaz:", ops: ["implements", "extends", "uses"], ok: 0, mono: true },
+    { q: "¿Cuántas clases padre puede tener una clase Java?", ops: ["1", "2", "Las que quiera"], ok: 0 },
+    { q: "¿Cuántas interfaces puede implementar?", ops: ["Las que quiera", "1", "2"], ok: 0 },
+    { q: "Método sin cuerpo en una clase:", ops: ["abstract", "static", "final"], ok: 0, mono: true },
+    { q: "`Vehiculo v = new Auto();` ¿Qué `acelerar()` se ejecuta?", ops: ["El de Auto", "El de Vehiculo", "Error"], ok: 0 },
+    { q: "Comprobar si un objeto cumple un tipo:", ops: ["instanceof", "typeof", "is"], ok: 0, mono: true },
+    { q: "Los patrones de creación tratan de…", ops: ["Cómo se crean los objetos", "Cómo se comunican", "Cómo se dibujan"], ok: 0 },
+    { q: "Autores del libro de patrones (1994):", ops: ["Gamma, Helm, Johnson, Vlissides", "Knuth y Dijkstra", "Booch y Rumbaugh"], ok: 0 },
+    { q: "¿Cuántos patrones tiene el libro GoF?", ops: ["23", "5", "50"], ok: 0 },
+    { q: "Una única instancia con acceso global:", ops: ["Singleton", "Builder", "Prototype"], ok: 0 },
+    { q: "Las subclases deciden qué instanciar:", ops: ["Factory Method", "Abstract Factory", "Builder"], ok: 0 },
+    { q: "Familias de objetos relacionados:", ops: ["Abstract Factory", "Factory Method", "Singleton"], ok: 0 },
+    { q: "Objeto complejo paso a paso:", ops: ["Builder", "Prototype", "Singleton"], ok: 0 },
+    { q: "Clonar una instancia existente:", ops: ["Prototype", "Builder", "Factory Method"], ok: 0 },
+    { q: "Patrón de creación \"de clase\" (usa herencia):", ops: ["Factory Method", "Builder", "Prototype"], ok: 0 },
+    { q: "Interfaz con método con cuerpo (Java 8):", ops: ["default", "abstract", "body"], ok: 0, mono: true },
+    { q: "\"Programa contra la…\"", ops: ["interfaz", "implementación", "memoria"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 1, titulo: "Singleton: solo puede quedar uno",
+  intro: "Una clase que **solo permite una instancia** y la ofrece a todo el programa: la configuración, el registro de logs, la cola de impresión. Es el patrón más fácil de escribir... y el más fácil de usar mal.",
+  niveles: [
+    { id: "n1", titulo: "Solo uno", icono: "1️⃣", ejercicios: [
+      { t: "quiz", q: "Propósito del Singleton (diap. 4):", ops: ["Garantizar que solo existe una instancia de la clase y dar un punto de acceso global a ella", "Crear objetos sin usar `new`", "Compartir código entre clases"], ok: 0, exp: "Dos responsabilidades en una: **limitar** (una sola instancia) y **localizar** (cualquiera la encuentra con `getInstancia()`). Ejemplos del profesor: cola de impresión, sistema de ficheros, gestor de ventanas." },
+      { t: "hueco", q: "Completa el Singleton clásico (perezoso).", code: "public final class Configuracion {\n    private ___ Configuracion instancia;\n    ___ Configuracion() { }\n    public static Configuracion getInstancia() {\n        if (instancia == ___) {\n            instancia = new Configuracion();\n        }\n        return instancia;\n    }\n}", huecos: ["static", "private", "null"], chips: ["public", "final", "this"], exp: "Las tres claves: el campo es `static` (pertenece a la clase, no a un objeto), el constructor es `private` (nadie más hace `new`) y se crea solo si todavía es `null` (perezoso: la primera vez que se pide)." },
+      { t: "quiz", q: "`Configuracion a = Configuracion.getInstancia(); Configuracion b = Configuracion.getInstancia(); a.setIdioma(\"en\");` ¿Qué imprime `System.out.println(b.getIdioma());`?", ops: ["en", "es", "null"], ok: 0, mono: true, ref: "m1_singleton", linea: 1, exp: "`a` y `b` son **el mismo objeto**: cambiar el idioma por `a` se ve por `b`. Salida real de M1_Singleton.java." },
+      { t: "quiz", q: "Y `System.out.println(a == b);` imprime...", ops: ["true", "false", "Depende del hashCode"], ok: 0, mono: true, ref: "m1_singleton", linea: 2, exp: "`==` compara referencias: apuntan al mismo objeto. Ese `true` es la prueba de fuego de cualquier Singleton." },
+      { t: "quiz", q: "¿Cuántas veces imprime \"Creando la configuración\" el programa si se llama a `getInstancia()` tres veces?", ops: ["1", "3", "0"], ok: 0, mono: true, exp: "El constructor solo se ejecuta la primera vez (cuando `instancia == null`). Las siguientes devuelven la que ya existe." },
+      { t: "caza", q: "Este Singleton tiene un **agujero**: alguien puede saltarse el control. ¿En qué línea?", code: "public class Registro {\n    private static Registro instancia;\n    public Registro() { }\n    public static Registro getInstancia() {\n        if (instancia == null) instancia = new Registro();\n        return instancia;\n    }\n}", malas: [2], pista: "¿Quién puede hacer `new Registro()` desde fuera?", exp: "Con el constructor `public`, cualquiera escribe `new Registro()` y ya hay dos. El constructor **privado** es la mitad del patrón (diap. 9: \"El constructor es privado, no permite que se genere un constructor por defecto\")." },
+      { t: "ordena", q: "Ordena los pasos de `getInstancia()`.", texto: true, lineas: ["Comprobar si `instancia` es null", "Si lo es, crearla con el constructor privado y guardarla en el campo estático", "Devolver `instancia`"], extra: ["Crear siempre una instancia nueva"], exp: "Comprobar, crear solo si hace falta, devolver. \"Crear siempre una nueva\" es justo lo que el patrón prohíbe." }
+    ]},
+    { id: "n2", titulo: "Trampas", icono: "🪤", ejercicios: [
+      { t: "quiz", q: "El `SoyUnico` del profesor (diap. 9-10) recibe un nombre: `getSingletonInstance(\"Ricardo Moya\")` y luego `getSingletonInstance(\"Ramón Invarato\")`. ¿Qué imprime `ramon.getNombre()`?", ops: ["Ricardo Moya", "Ramón Invarato", "null"], ok: 0, ref: "m1_soyunico", linea: 2, exp: "La segunda llamada **ignora** el nombre y devuelve la instancia que ya existía. Es una trampa de diseño: un parámetro que a veces no sirve para nada. Mejor que `getInstancia()` no reciba datos y que la configuración se haga aparte." },
+      { t: "quiz", q: "Dos hilos llaman a la vez a `getInstancia()` del Singleton perezoso **sin** `synchronized`. ¿Puede haber dos instancias?", ops: ["Sí: ambos ven `instancia == null` antes de que ninguno la asigne", "No: Java lo impide", "Solo si el constructor es público"], ok: 0, exp: "Es la carrera clásica. Soluciones: `synchronized` en el método (lento), inicialización temprana (`static final Registro INSTANCIA = new Registro()`), el **holder** perezoso o un `enum`." },
+      { t: "quiz", q: "¿Por qué el \"holder\" (`private static class Holder { static final Registro INSTANCIA = new Registro(); }`) es perezoso **y** seguro entre hilos?", ops: ["La JVM carga la clase interna la primera vez que se usa y garantiza que se inicializa una sola vez", "Porque usa `synchronized` por dentro", "No es perezoso: se crea al arrancar"], ok: 0, exp: "La carga de clases en Java es perezosa y atómica. Sin locks, sin dobles comprobaciones. Es el idiom que verás en código profesional." },
+      { t: "quiz", q: "`enum Reloj { INSTANCIA; }`. ¿Qué ventaja tiene el Singleton con enum (la recomendación de Effective Java)?", ops: ["Es inmune a la serialización y a la reflexión: la JVM garantiza una única constante", "Permite varias instancias", "Es más rápido que un `static`"], ok: 0, exp: "Con una clase normal, `readObject` de la serialización o `setAccessible(true)` en el constructor pueden fabricar una segunda instancia. Con `enum`, no." },
+      { t: "clasifica", q: "¿Es un Singleton de verdad?", cajas: ["Singleton", "No es Singleton"], items: [["Clase con constructor privado, campo estático y `getInstancia()`", 0], ["`public static Config config = new Config();` y nada impide `new Config()`", 1, "Es una variable global con nombre bonito: el constructor sigue público."], ["`enum Reloj { INSTANCIA; }`", 0], ["Clase `Math` con todos los métodos `static` y sin estado", 1, "Es una clase de utilidad: no hay instancia que limitar."], ["Objeto creado una sola vez en `main` y pasado a quien lo necesita", 1, "Buena práctica (inyección de dependencias), pero no garantiza la unicidad desde la clase."], ["Holder perezoso con `private static class Holder`", 0]], exp: "Singleton = la **propia clase** impide crear más de una instancia (diap. 4: \"La propia clase es responsable de la única instancia\")." },
+      { t: "caza", q: "Un error sutil: el programa compila, pero el Singleton **no es único**. ¿Qué línea?", code: "public final class Cache {\n    private static Cache instancia;\n    private Cache() { }\n    public static Cache getInstancia() {\n        if (instancia == null) {\n            return new Cache();\n        }\n        return instancia;\n    }\n}", malas: [5], pista: "¿Se guarda en algún sitio lo que se crea?", exp: "Se devuelve una instancia nueva **sin guardarla**: `instancia` sigue a `null` y cada llamada crea otra. Debe ser `instancia = new Cache();` y luego `return instancia;`." }
+    ]},
+    { id: "n3", titulo: "Cuándo sí y cuándo no", icono: "⚖️", ejercicios: [
+      { t: "quiz", q: "Muchos ingenieros llaman al Singleton \"antipatrón\". ¿Por qué?", ops: ["Es estado global disfrazado: acopla todo el código a él y hace difícil probar con dobles (mocks)", "Porque es lento", "Porque no funciona en Java"], ok: 0, exp: "Un test que necesita otra configuración no puede \"inyectar\" una distinta. Alternativa moderna: crear el objeto una vez y **pasarlo** (inyección de dependencias). Úsalo para recursos que de verdad son únicos (hardware, cola de impresión)." },
+      { t: "patron", q: "Escenario: una aplicación necesita **un único** gestor de conexión a la impresora, accesible desde cualquier pantalla.", ok: "Singleton", exp: "Recurso físico único + acceso global = Singleton (es el ejemplo \"cola de impresión\" de la diap. 4)." },
+      { t: "patron", q: "Escenario: cada usuario que entra en el sistema tiene su propio objeto `Sesion`. Un compañero propone hacer `Sesion` Singleton \"para acceder desde cualquier sitio\".", ok: "Ninguno: basta un new", exp: "Hay **muchas** sesiones a la vez: un Singleton las pisaría unas a otras. Querer acceso global no justifica limitar a una instancia. Pásala como parámetro." },
+      { t: "quiz", q: "Diapositiva 7, \"variaciones del patrón\": permitir un **número variable** de instancias de forma controlada. ¿Cómo se llama a esa idea?", ops: ["Multiton o pool de instancias: la clase controla cuántas hay (por clave o por límite)", "Prototype", "Un `ArrayList`"], ok: 0, exp: "Mismo mecanismo (constructor privado + método estático), pero `getInstancia(clave)` guarda un mapa de instancias. Un pool de conexiones a base de datos funciona así." },
+      { t: "empareja", q: "Une cada ejemplo de la diapositiva 4 con la razón de ser Singleton.", pares: [["Cola de impresión", "Todas las impresiones deben pasar por el mismo orden"], ["Sistema de ficheros", "Representa un recurso único del sistema operativo"], ["Gestor de ventanas", "Solo uno decide qué ventana está encima"], ["Configuración de la app", "Todos deben leer los mismos valores"]], exp: "El criterio es siempre el mismo: hay **un** recurso real y todos deben coordinarse sobre él." },
+      { t: "quiz", q: "Diapositiva 8: ¿qué patrones suelen implementarse **como** Singleton?", ops: ["Abstract Factory, Builder y Prototype: normalmente basta una fábrica / un builder / un registro de prototipos", "Ninguno: el Singleton no se combina", "Solo Factory Method"], ok: 0, exp: "Una fábrica concreta (misión 3) o un registro de prototipos (misión 5) no tienen estado por usuario, así que una única instancia compartida es natural." }
+    ]}
+  ],
+  duelo: [
+    { q: "Constructor del Singleton:", ops: ["private", "public", "protected"], ok: 0, mono: true },
+    { q: "El campo que guarda la instancia es…", ops: ["static", "final", "transient"], ok: 0, mono: true },
+    { q: "`a == b` con dos getInstancia():", ops: ["true", "false", "error"], ok: 0, mono: true },
+    { q: "¿Cuántas veces se ejecuta el constructor?", ops: ["1", "Una por llamada", "0"], ok: 0 },
+    { q: "Singleton perezoso = se crea…", ops: ["La primera vez que se pide", "Al arrancar el programa", "Al compilar"], ok: 0 },
+    { q: "Dos hilos y sin synchronized:", ops: ["Puede haber dos instancias", "Imposible", "Se bloquea"], ok: 0 },
+    { q: "Singleton a prueba de serialización/reflexión:", ops: ["enum", "static", "interface"], ok: 0, mono: true },
+    { q: "Idiom del holder perezoso se apoya en…", ops: ["La carga de clases de la JVM", "synchronized", "Un hilo extra"], ok: 0 },
+    { q: "Segundo nombre en SoyUnico (diap. 10):", ops: ["Se ignora", "Sustituye al primero", "Lanza excepción"], ok: 0 },
+    { q: "Singleton como antipatrón porque…", ops: ["Es estado global oculto", "Es lento", "No compila"], ok: 0 },
+    { q: "Objeto único por usuario conectado:", ops: ["NO es Singleton", "Singleton", "Enum"], ok: 0 },
+    { q: "Cola de impresión:", ops: ["Singleton", "Prototype", "Builder"], ok: 0 },
+    { q: "Varias instancias pero controladas:", ops: ["Multiton / pool", "Prototype", "Builder"], ok: 0 },
+    { q: "Patrón que suele ser Singleton:", ops: ["Abstract Factory", "Ninguno", "Clase abstracta"], ok: 0 },
+    { q: "Punto de acceso global típico:", ops: ["getInstancia()", "new", "clone()"], ok: 0, mono: true },
+    { q: "`return new Cache();` sin asignar:", ops: ["Rompe la unicidad", "Es correcto", "No compila"], ok: 0 },
+    { q: "Alternativa moderna al Singleton:", ops: ["Inyección de dependencias", "Variables globales", "Reflexión"], ok: 0 },
+    { q: "Clase `Math` con todo static es…", ops: ["Clase de utilidad", "Singleton", "Prototype"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 2, titulo: "Factory Method: la fábrica de enemigos",
+  intro: "Un nivel del juego necesita enemigos, pero **no debería saber** si son Goombas, Koopas o Boos. Factory Method: la clase padre escribe el bucle y deja a las subclases el `new`. También conocido como **constructor virtual**.",
+  niveles: [
+    { id: "n1", titulo: "El problema", icono: "🍄", ejercicios: [
+      { t: "caza", q: "Diapositiva 24: el `gameLogic()` original. Marca las **tres** líneas que habrá que tocar cada vez que se invente un enemigo nuevo.", tag: "CAZA EL SMELL", code: "function gameLogic() {\n    if (shouldSpawnEnemy()) {\n        let r = Math.random();\n        let enemy;\n        if (r > 0.66) enemy = new Koopa();\n        else if (r > 0.33) enemy = new Goomba();\n        else enemy = new Boo();\n        enemy.updateLogic();\n    }\n}", malas: [4, 5, 6], exp: "Los `new` de clases concretas dentro de la lógica del juego: añadir un `Bowser` obliga a **modificar** este método (y todos los parecidos). Es una violación del principio abierto/cerrado: abierto a extensión, cerrado a modificación." },
+      { t: "quiz", q: "¿Cuál es el problema de fondo de ese código?", ops: ["La lógica del juego depende de las clases concretas de enemigo: no se puede extender sin modificarla", "Usa `Math.random()`", "Tiene demasiados `else`"], ok: 0, exp: "Lo que queremos es que `gameLogic` trabaje solo con `Entity` / `Enemigo` y que **otro** decida qué enemigo concreto nace." },
+      { t: "quiz", q: "Definición de Factory Method (diap. 21):", ops: ["Define una interfaz para crear un objeto, dejando que las subclases decidan qué clase instanciar", "Crea objetos complejos paso a paso", "Garantiza una única instancia"], ok: 0, exp: "También llamado **Virtual Constructor**: el `new` se convierte en un método que las subclases sobrescriben." },
+      { t: "empareja", q: "Une cada participante del diagrama GoF (diap. 27-29) con su clase en la fábrica de enemigos.", pares: [["Product", "`Enemigo` (interfaz)"], ["ConcreteProduct", "`Goomba`, `Koopa`, `Boo`"], ["Creator", "`Nivel` (clase abstracta con `oleada()`)"], ["ConcreteCreator", "`NivelPradera`, `NivelCastillo`"]], exp: "El Creator tiene el código que **usa** el producto (la oleada) y declara el factory method; el ConcreteCreator solo lo redefine." },
+      { t: "quiz", q: "Diapositiva 27: todos los objetos creados por el método de fabricación deben...", ops: ["Heredar de un antepasado común (`Product`), para que el Creator los trate igual", "Ser Singletons", "Tener el mismo nombre"], ok: 0, exp: "Si `Goomba` no implementara `Enemigo`, `oleada()` no podría llamar a `atacar()` sin saber la clase concreta." }
+    ]},
+    { id: "n2", titulo: "Construye la fábrica", icono: "🏭", ejercicios: [
+      { t: "hueco", q: "Completa el Creator: el método de fabricación es **abstracto** y lo usa `oleada()`.", code: "abstract class Nivel {\n    protected ___ Enemigo crearEnemigo();\n    public void oleada(int n) {\n        for (int i = 1; i <= n; i++) {\n            Enemigo e = ___();\n            System.out.println(i + \": \" + e.atacar());\n        }\n    }\n}", huecos: ["abstract", "crearEnemigo"], chips: ["static", "new Goomba"], exp: "`oleada()` llama a `crearEnemigo()` sin saber qué devolverá: eso lo decide la subclase. Si pusieras `new Goomba()` ahí dentro, volverías al problema inicial." },
+      { t: "hueco", q: "Completa el ConcreteCreator del castillo, donde solo salen fantasmas.", code: "class NivelCastillo ___ Nivel {\n    protected Enemigo crearEnemigo() {\n        return new ___();\n    }\n}", huecos: ["extends", "Boo"], chips: ["implements", "Enemigo", "Nivel"], exp: "`extends Nivel` (hereda la oleada) y devuelve `new Boo()`. Fíjate en que el tipo de retorno sigue siendo `Enemigo`: el cliente nunca ve `Boo`." },
+      { t: "quiz", q: "`new NivelPradera().oleada(2);` imprime en su **segunda** línea...", ops: ["2: Goomba embiste", "1: Goomba embiste", "2: Boo asusta"], ok: 0, mono: true, ref: "m2_factory_method", linea: 1, exp: "La pradera siempre fabrica Goombas; la oleada numera. Salida verificada de M2_FactoryMethod.java." },
+      { t: "quiz", q: "`NivelMixto` alterna: turno impar → Koopa, par → Goomba. ¿Tercera línea de `mixto.oleada(3)`?", ops: ["3: Koopa lanza su caparazón", "3: Goomba embiste", "3: Boo asusta"], ok: 0, mono: true, ref: "m2_factory_method", linea: 5, exp: "Turnos 1, 2, 3 → Koopa, Goomba, Koopa. La **decisión** de qué crear vive en la subclase, y el bucle de `Nivel` no cambia." },
+      { t: "ordena", q: "Ordena el `main`: primero una oleada de 2 en la pradera y después una de 1 en el castillo, **reutilizando la variable** `nivel` y trabajando siempre con el tipo abstracto.", lineas: ["Nivel nivel = new NivelPradera();", "nivel.oleada(2);", "nivel = new NivelCastillo();", "nivel.oleada(1);"], extra: ["Enemigo e = new Goomba();", "nivel.crearEnemigo();"], pista: "El cliente no debería llamar al factory method directamente ni hacer `new Goomba()`.", exp: "Cuatro líneas bastan. `crearEnemigo()` es `protected`: lo usa la oleada por dentro. Si el cliente hiciera `new Goomba()` se saltaría la fábrica. Y la variable es `Nivel`, así que admite cualquier subclase." },
+      { t: "quiz", q: "Quieres añadir el enemigo `Bowser` y un `NivelFinal` que lo cree. ¿Qué código **existente** tienes que modificar?", ops: ["Ninguno: añades dos clases nuevas (`Bowser implements Enemigo`, `NivelFinal extends Nivel`)", "El bucle de `oleada()`", "Todos los niveles"], ok: 0, exp: "Esa es la ganancia: extensión sin modificación. Compara con el `if/else` de la diapositiva 24." }
+    ]},
+    { id: "n3", titulo: "Fábrica simple vs Factory Method", icono: "🔍", ejercicios: [
+      { t: "quiz", q: "La `AnimalFactory` del profesor (diap. 34): `getAnimal(String tipo)` con `if (tipo.equals(\"Perro\")) return new Perro(); else if ...`. ¿Es el Factory Method de GoF?", ops: ["No exactamente: es una **fábrica simple** (un método con if/else). Factory Method usa subclases que sobrescriben el método de creación", "Sí, idéntico", "Es un Abstract Factory"], ok: 0, exp: "La fábrica simple centraliza los `new` (útil y muy común), pero para añadir `Caballo` hay que editar el `if`. En GoF, la clase `AnimalFactory` sería abstracta y `PerroFactory` / `GatoFactory` decidirían." },
+      { t: "clasifica", q: "¿Qué es cada fragmento?", cajas: ["Factory Method (GoF)", "Fábrica simple", "Método estático de fabricación"], items: [["`protected abstract Enemigo crearEnemigo();` sobrescrito por subclases", 0], ["`static Enemigo crear(String tipo) { if (tipo.equals(\"boo\")) return new Boo(); ... }`", 1], ["`LocalDate.of(2026, 12, 7)`", 2, "Un método estático que devuelve una instancia de su propia clase: no hay subclases ni familias."], ["`List.of(1, 2, 3)`", 2], ["`class GoombaFactory implements EnemyFactory { createEnemy() { return new Goomba(); } }` (diap. 25)", 0], ["`Integer.valueOf(42)`", 2, "Reutiliza instancias cacheadas: por eso existe en vez de `new Integer(42)`."]], exp: "Tres cosas con \"factory\" en el nombre y tres ideas distintas. En el examen y en las entrevistas se confunden: Factory Method = **herencia** decide." },
+      { t: "quiz", q: "Diapositiva 31: Factory Method se relaciona con **Template Method** porque...", ops: ["Los métodos de fabricación suelen llamarse desde dentro de un método plantilla (como `oleada()`), que fija el esqueleto y delega un paso", "Son el mismo patrón", "Template Method crea objetos"], ok: 0, exp: "`oleada()` es un Template Method: algoritmo fijo (bucle, numerar, atacar) con un hueco (`crearEnemigo()`) que rellenan las subclases." },
+      { t: "patron", q: "Escenario (diap. 21): un framework de aplicaciones debe abrir documentos, pero cada aplicación concreta (dibujo, texto, hoja de cálculo) decide **qué tipo de documento** crea `nuevoDocumento()`.", ok: "Factory Method", exp: "Es el ejemplo canónico de GoF: `Application.createDocument()` lo sobrescribe `MyApplication`. Un producto, decidido por subclase." },
+      { t: "patron", q: "Escenario: un programa de dibujo crea triángulos equiláteros, isósceles o escalenos según los lados (diap. 32). Hay un solo producto (`Triangulo`) y la lógica de elegir está en un método `crearTriangulo(a, b, c)`.", ok: "Factory Method", exp: "Un solo producto con variantes, decidido en un método de fabricación (en la versión del profesor, con parámetro: la diap. 29 admite \"recibir un parámetro para identificar el producto a crear\")." },
+      { t: "quiz", q: "¿Cuándo NO merece la pena un Factory Method?", ops: ["Cuando solo hay una clase concreta y no se prevén más: un `new` directo es más claro", "Cuando hay más de dos subclases", "Nunca: siempre es mejor"], ok: 0, exp: "Un patrón añade clases e indirección. Si no hay variación que aislar, es sobreingeniería. Aplícalo cuando \"una clase no puede prever la clase de objetos que debe crear\" (diap. 30)." }
+    ]}
+  ],
+  duelo: [
+    { q: "Factory Method también se llama…", ops: ["Virtual Constructor", "Kit", "Toolkit"], ok: 0 },
+    { q: "¿Quién decide la clase concreta en Factory Method?", ops: ["La subclase", "El cliente", "Un enum"], ok: 0 },
+    { q: "Participante con el bucle `oleada()`:", ops: ["Creator", "Product", "ConcreteProduct"], ok: 0 },
+    { q: "`Goomba` en el diagrama es…", ops: ["ConcreteProduct", "Creator", "Product"], ok: 0 },
+    { q: "`Enemigo` (interfaz) es…", ops: ["Product", "Creator", "ConcreteCreator"], ok: 0 },
+    { q: "Añadir un enemigo nuevo con Factory Method:", ops: ["Clases nuevas, sin tocar lo demás", "Editar el if/else", "Recompilar todo"], ok: 0 },
+    { q: "`if (tipo.equals(\"gato\")) return new Gato();` es…", ops: ["Fábrica simple", "Factory Method GoF", "Prototype"], ok: 0 },
+    { q: "`LocalDate.of(...)` es…", ops: ["Método estático de fabricación", "Factory Method GoF", "Builder"], ok: 0 },
+    { q: "Factory Method es patrón de…", ops: ["Clase (herencia)", "Objeto", "Comportamiento"], ok: 0 },
+    { q: "`oleada()` llama a `crearEnemigo()`: eso es un…", ops: ["Template Method", "Singleton", "Prototype"], ok: 0 },
+    { q: "Visibilidad típica del factory method:", ops: ["protected abstract", "public static", "private final"], ok: 0, mono: true },
+    { q: "Tipo de retorno del factory method:", ops: ["El producto abstracto", "La clase concreta", "void"], ok: 0 },
+    { q: "Los productos deben compartir…", ops: ["Un antepasado común", "El mismo nombre", "Un Singleton"], ok: 0 },
+    { q: "Principio que respeta: abierto a extensión, cerrado a…", ops: ["Modificación", "Herencia", "Pruebas"], ok: 0 },
+    { q: "Ejemplo GoF: Application.createDocument() es…", ops: ["Factory Method", "Builder", "Singleton"], ok: 0 },
+    { q: "Con una sola clase concreta y sin variación:", ops: ["Mejor un new directo", "Factory Method", "Abstract Factory"], ok: 0 },
+    { q: "Varios factory methods en una clase apuntan a…", ops: ["Abstract Factory", "Singleton", "Prototype"], ok: 0 },
+    { q: "`NivelMixto` alterna Koopa/Goomba: ¿dónde vive la decisión?", ops: ["En la subclase", "En oleada()", "En el cliente"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 3, titulo: "Abstract Factory: familias que combinan",
+  intro: "Un botón de Windows con una casilla de Mac queda horrible. Abstract Factory (alias **Kit** o **Toolkit**) crea **familias completas** de objetos que encajan entre sí, sin que el cliente nombre ninguna clase concreta.",
+  niveles: [
+    { id: "n1", titulo: "Familias", icono: "👨‍👩‍👧", ejercicios: [
+      { t: "quiz", q: "Propósito de Abstract Factory (diap. 35):", ops: ["Proporcionar una interfaz para crear familias de objetos relacionados o dependientes sin especificar sus clases concretas", "Crear un objeto de un tipo concreto", "Clonar objetos"], ok: 0, exp: "La palabra clave es **familia**: botón + casilla + ventana del mismo estilo; masa + salsa + queso de la misma pizzería. Ejemplos del profesor: gestión de ventanas, sistema de ficheros, comunicación con otros sistemas." },
+      { t: "quiz", q: "Abstract Factory también se conoce como...", ops: ["Kit / Toolkit", "Virtual Constructor", "Clone"], ok: 0, exp: "Un \"kit\" de piezas que combinan. Virtual Constructor es Factory Method (misión 2)." },
+      { t: "empareja", q: "Une cada participante (diap. 39) con su clase en la interfaz gráfica Windows/Mac (diap. 45).", pares: [["AbstractFactory", "`FabricaUI` (crearBoton, crearCasilla)"], ["ConcreteFactory", "`FabricaWin`, `FabricaMac`"], ["AbstractProduct", "`Boton`, `Casilla` (interfaces)"], ["ConcreteProduct", "`BotonWin`, `CasillaMac`..."], ["Client", "`Formulario`: solo usa interfaces"]], exp: "Cuenta: dos productos abstractos, dos familias → cuatro productos concretos y dos fábricas concretas. El cliente no conoce ninguno de los cuatro." },
+      { t: "hueco", q: "Completa la fábrica abstracta: **un** método de creación por producto de la familia.", code: "interface FabricaUI {\n    ___ crearBoton();\n    ___ crearCasilla();\n}\nclass FabricaMac implements FabricaUI {\n    public Boton crearBoton()     { return new ___(); }\n    public Casilla crearCasilla() { return new CasillaMac(); }\n}", huecos: ["Boton", "Casilla", "BotonMac"], chips: ["BotonWin", "FabricaUI", "void"], exp: "Los métodos devuelven los tipos **abstractos**; la fábrica concreta `FabricaMac` devuelve solo productos Mac. Así es imposible mezclar familias por accidente." },
+      { t: "quiz", q: "`new Formulario(fabricaSegunSistema(\"mac\")).mostrar();` imprime en su **segunda** línea...", ops: ["(Mac) casilla ◯ Recordarme", "[Win] casilla ☐ Recordarme", "(Mac) botón Aceptar"], ok: 0, mono: true, ref: "m3_abstract_factory", linea: 3, exp: "El formulario pide botón y casilla a la fábrica que le han inyectado; ambos salen de la familia Mac. Salida verificada de M3_AbstractFactory.java." }
+    ]},
+    { id: "n2", titulo: "FM vs AF", icono: "⚔️", ejercicios: [
+      { t: "clasifica", q: "¿Factory Method o Abstract Factory?", cajas: ["Factory Method", "Abstract Factory"], items: [["Un solo producto (`Enemigo`); la subclase elige cuál", 0], ["Botón + casilla + barra de scroll del mismo sistema operativo", 1], ["`PizzaStore.createPizza()` sobrescrito por `NYPizzaStore` (diap. 42, izquierda)", 0], ["`PizzaIngredientFactory` con `createDough()`, `createSauce()`, `createCheese()` (diap. 42, derecha)", 1], ["Tienes **varios** métodos de fabricación en una clase (diap. 46)", 1], ["`Application.createDocument()`", 0], ["Dirección + teléfono con formato de EE. UU. o de España (diap. 43)", 1]], exp: "Regla rápida de la diap. 47: Factory Method **crea un solo producto**; Abstract Factory **crea una familia**. Si cuentas más de un `create...()` que deben combinar, es Abstract Factory." },
+      { t: "quiz", q: "Diapositiva 41: ¿cómo se suele implementar cada método de una Abstract Factory?", ops: ["Con Factory Methods: cada `crearBoton()` de la fábrica concreta es un método de fabricación", "Con Singletons", "Con `clone()`"], ok: 0, exp: "Por eso se dice que \"AF suele implementarse con FM\" (diap. 31 y 41). También puede implementarse con Prototype: la fábrica guarda un prototipo de cada producto y lo clona (diap. 77)." },
+      { t: "caza", q: "Esta fábrica tiene un **traidor**: mezcla familias. ¿Qué línea?", code: "class FabricaWin implements FabricaUI {\n    public Boton crearBoton() {\n        return new BotonWin();\n    }\n    public Casilla crearCasilla() {\n        return new CasillaMac();\n    }\n}", malas: [5], exp: "`FabricaWin` devuelve una `CasillaMac`: el formulario tendría un botón Windows con una casilla Mac. La fábrica concreta garantiza la **compatibilidad** de la familia (diap. 37: \"productos diseñados para ser usados conjuntamente\")." },
+      { t: "ordena", q: "Ordena el constructor del cliente `Formulario(FabricaUI fabrica)`: guarda la fábrica, pide primero el botón y luego la casilla, y nunca hace `new` de productos.", lineas: ["this.fabrica = fabrica;", "boton = fabrica.crearBoton();", "casilla = fabrica.crearCasilla();"], extra: ["boton = new BotonWin();", "fabrica = new FabricaWin();"], pista: "Si el cliente escribe `new BotonWin()` o `new FabricaWin()`, ya depende de una familia concreta.", exp: "El cliente recibe la fábrica **ya elegida** (inyección) y solo llama a sus métodos. Diapositiva 39: \"Usa únicamente la interfaz declarada por AbstractFactory y AbstractProduct\"." },
+      { t: "quiz", q: "Quieres añadir un **tercer producto** a la familia (`Menu`). ¿Qué cuesta?", ops: ["Tocar la interfaz `FabricaUI` y TODAS las fábricas concretas: es la pega conocida de Abstract Factory", "Nada: se añade solo", "Solo una clase nueva"], ok: 0, exp: "Abstract Factory es fácil de extender con **nuevas familias** (añades `FabricaLinux`) pero caro con **nuevos productos** (todas las fábricas cambian). Elige el patrón según qué va a variar." },
+      { t: "quiz", q: "Y añadir una **nueva familia** (Linux) con los productos ya existentes cuesta...", ops: ["Añadir `FabricaLinux`, `BotonLinux` y `CasillaLinux`, sin modificar nada existente", "Editar el cliente", "Editar la interfaz `FabricaUI`"], ok: 0, exp: "Diapositiva 35: \"Recomendado cuando se prevé la inclusión de nuevas familias de productos\". Exactamente este caso." }
+    ]},
+    { id: "n3", titulo: "En el mundo real", icono: "🌍", ejercicios: [
+      { t: "quiz", q: "Diapositiva 45: `AbstractFactory3.createOsSpecificFactory()` decide si devuelve `WinFactory` u `OSXFactory`. ¿Cuándo y dónde se toma esa decisión?", ops: ["Una sola vez, al arrancar o configurar; el resto del programa solo ve `GUIFactory`", "En cada botón que se crea", "En cada clase producto"], ok: 0, exp: "La única línea que conoce las clases concretas está en un sitio (arranque, fichero de configuración, variable de entorno). Si hay que cambiar de familia, se toca ahí." },
+      { t: "patron", q: "Escenario: tu app tiene **tema claro** y **tema oscuro**. Cada tema define colores de botón, de fondo y de texto que deben combinar; mañana habrá un tema de alto contraste.", ok: "Abstract Factory", exp: "Familia de productos (botón, fondo, texto) + nuevas familias previstas = Abstract Factory. `FabricaTemaOscuro` garantiza que no se mezclen." },
+      { t: "patron", q: "Escenario (diap. 41, DAO): la aplicación debe funcionar con MySQL o con Oracle. Para cada base de datos hay que crear la conexión, el DAO de usuarios y el DAO de pedidos, todos compatibles entre sí.", ok: "Abstract Factory", exp: "`FabricaDAO` con `crearConexion()`, `crearUsuarioDAO()`, `crearPedidoDAO()`; una fábrica concreta por motor. Es el uso clásico en aplicaciones empresariales (y lo que hace JDBC por debajo)." },
+      { t: "patron", q: "Escenario: un nivel del juego crea **un** tipo de enemigo distinto según el nivel. No hay familias, solo ese producto.", ok: "Factory Method", exp: "Un solo producto → Factory Method (misión 2). Si cada nivel creara enemigo + decorado + música que deben combinar, entonces sí: Abstract Factory." },
+      { t: "empareja", q: "Diapositiva 42, pizzería: une cada fábrica con la familia de ingredientes que produce.", pares: [["`NYPizzaIngredientFactory`", "Masa fina + salsa marinara + reggiano + almejas frescas"], ["`ChicagoPizzaIngredientFactory`", "Masa gruesa + salsa de tomate + mozzarella + almejas congeladas"], ["`PizzaIngredientFactory` (interfaz)", "Declara createDough, createSauce, createCheese, createClam"], ["`NYPizzaStore.createPizza()`", "Factory Method que usa la fábrica de ingredientes de NY"]], exp: "El ejemplo de Head First combina los dos patrones: el **Factory Method** de la tienda crea la pizza y la **Abstract Factory** le da ingredientes coherentes." },
+      { t: "quiz", q: "En la biblioteca estándar de Java, `DocumentBuilderFactory.newInstance().newDocumentBuilder()` es...", ops: ["Una Abstract Factory: el parser XML concreto lo decide la configuración, el código solo ve interfaces", "Un Singleton", "Un Builder (por el nombre)"], ok: 0, exp: "A pesar del nombre `DocumentBuilder`, el patrón es Abstract Factory: la fábrica crea el parser de la familia que esté configurada (Xerces, u otra) sin que tu código lo sepa." }
+    ]}
+  ],
+  duelo: [
+    { q: "Abstract Factory también se llama…", ops: ["Kit / Toolkit", "Virtual Constructor", "Clone"], ok: 0 },
+    { q: "Abstract Factory crea…", ops: ["Familias de productos", "Un producto", "Copias"], ok: 0 },
+    { q: "Factory Method crea…", ops: ["Un producto", "Familias", "Singletons"], ok: 0 },
+    { q: "`FabricaUI` es…", ops: ["AbstractFactory", "ConcreteFactory", "Client"], ok: 0 },
+    { q: "`BotonMac` es…", ops: ["ConcreteProduct", "AbstractProduct", "ConcreteFactory"], ok: 0 },
+    { q: "`Formulario` es…", ops: ["Client", "AbstractFactory", "Product"], ok: 0 },
+    { q: "Botón Win + casilla Mac en la misma fábrica:", ops: ["Error: mezcla familias", "Correcto", "Es un Builder"], ok: 0 },
+    { q: "Añadir una familia nueva (Linux):", ops: ["Fácil: clases nuevas", "Difícil: tocar todo", "Imposible"], ok: 0 },
+    { q: "Añadir un producto nuevo a la familia:", ops: ["Caro: todas las fábricas", "Gratis", "Solo el cliente"], ok: 0 },
+    { q: "Varios factory methods juntos (diap. 46):", ops: ["Abstract Factory", "Singleton", "Prototype"], ok: 0 },
+    { q: "AF suele implementarse con…", ops: ["Factory Methods", "Builders", "Enums"], ok: 0 },
+    { q: "La fábrica concreta suele ser un…", ops: ["Singleton", "Prototype", "Builder"], ok: 0 },
+    { q: "Dónde se elige la fábrica concreta:", ops: ["Una vez, al configurar", "En cada producto", "En cada clic"], ok: 0 },
+    { q: "Tema claro / tema oscuro:", ops: ["Abstract Factory", "Factory Method", "Singleton"], ok: 0 },
+    { q: "DAO para MySQL u Oracle:", ops: ["Abstract Factory", "Prototype", "Builder"], ok: 0 },
+    { q: "`DocumentBuilderFactory` es…", ops: ["Abstract Factory", "Builder", "Singleton"], ok: 0 },
+    { q: "Pizzería diap. 42: la tienda usa…", ops: ["Factory Method + Abstract Factory", "Solo Singleton", "Solo Builder"], ok: 0 },
+    { q: "El cliente conoce…", ops: ["Solo interfaces", "Todas las clases concretas", "La fábrica concreta"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 4, titulo: "Builder: paso a paso",
+  intro: "`new Casa(4, 2, 4, true, null, null, null, ...)`: doce parámetros y la mitad a `null`. Builder separa la **construcción** de un objeto complejo de su **representación**: el mismo proceso (pan, relleno, salsa) da sándwiches distintos.",
+  niveles: [
+    { id: "n1", titulo: "El problema", icono: "🏚️", ejercicios: [
+      { t: "caza", q: "Diapositiva 50, el \"constructor telescópico\". ¿Qué línea es el smell que Builder viene a curar?", tag: "CAZA EL SMELL", code: "class Casa {\n    Casa(int ventanas, int puertas, int habitaciones,\n         boolean garaje, Piscina piscina,\n         Estatua estatua, Jardin jardin) { ... }\n}\nCasa c1 = new Casa(4, 2, 4, true, null, null, null);\nCasa c2 = new Casa(4, 2, 4, true, null, null, new Jardin());", malas: [5, 6], exp: "Llamadas con parámetros posicionales que no se entienden (¿qué era el `true`?) y `null` para lo opcional. Con Builder: `new Casa.Builder(4, 2, 4).conGaraje().conJardin().build()`." },
+      { t: "quiz", q: "Diapositiva 49: la otra \"solución\" era una subclase por configuración (`CasaConGaraje`, `CasaConPiscina`...). ¿Por qué falla?", ops: ["Explosión combinatoria: garaje + piscina + jardín ya son 8 combinaciones, y crecen con cada opción", "Java no permite tantas subclases", "Las subclases no pueden tener constructor"], ok: 0, exp: "Cada opción nueva **duplica** las subclases. Builder sustituye la herencia por pasos opcionales." },
+      { t: "empareja", q: "Une cada participante (diap. 55) con su clase en los sándwiches (diap. 60-64).", pares: [["Builder (interfaz)", "`SandwichBuilder`: ponerPan, ponerRelleno, ponerSalsa, getSandwich"], ["ConcreteBuilder", "`VegetalBuilder`, `PolloBuilder`"], ["Director", "`Cocinero`: conoce el ORDEN de los pasos"], ["Product", "`Sandwich`"]], exp: "El Director sabe **qué pasos y en qué orden**; el ConcreteBuilder sabe **con qué** (pan integral o blanco). Esa es la separación construcción / representación de la diap. 66." },
+      { t: "quiz", q: "¿Quién decide que el sándwich lleva pan **integral**?", ops: ["El ConcreteBuilder (`VegetalBuilder`)", "El Director (`Cocinero`)", "El cliente en `main`"], ok: 0, exp: "El Director llama a `ponerPan()` sin saber qué pan será. Cambiar de builder cambia la representación sin tocar el proceso." },
+      { t: "quiz", q: "Diapositiva 51: \"El patrón no permite que otros objetos accedan a la instancia hasta que termine la construcción\". ¿Qué ventaja tiene?", ops: ["El producto se entrega completo y coherente; nadie usa un objeto a medias", "Ahorra memoria", "Permite varias instancias"], ok: 0, exp: "Es la diferencia con el estilo JavaBeans (constructor vacío + setters), donde el objeto está \"a medias\" entre setter y setter. `build()` puede además validar invariantes." }
+    ]},
+    { id: "n2", titulo: "Paso a paso", icono: "🥪", ejercicios: [
+      { t: "ordena", q: "Diapositiva 56, diagrama de interacción. Ordena lo que ocurre.", texto: true, lineas: ["El cliente crea el ConcreteBuilder", "El cliente crea el Director pasándole el builder", "El cliente llama a `construir()` del Director", "El Director llama a `buildPartA()`, `buildPartB()`, `buildPartC()` del builder", "El cliente pide `getResult()` al builder"], extra: ["El Director hace `new Product()` directamente"], exp: "Fíjate en que el **cliente** pide el resultado al builder, no al director (en el diagrama GoF). El Director nunca toca el producto." },
+      { t: "hueco", q: "Completa al Director `Cocinero`.", code: "class Cocinero {\n    private final ___ builder;\n    Cocinero(SandwichBuilder b) { builder = b; }\n    void preparar() {\n        builder.ponerPan();\n        builder.___();\n        builder.ponerSalsa();\n    }\n}", huecos: ["SandwichBuilder", "ponerRelleno"], chips: ["VegetalBuilder", "getSandwich", "Sandwich"], exp: "El campo es del tipo **interfaz** (`SandwichBuilder`), nunca del concreto; y el orden es pan → relleno → salsa. Si pusieras `VegetalBuilder`, el cocinero solo sabría hacer vegetales." },
+      { t: "quiz", q: "`SandwichBuilder veg = new VegetalBuilder(); new Cocinero(veg).preparar(); System.out.println(veg.getSandwich());` imprime...", ops: ["Sándwich de verduras a la plancha con pan integral y salsa hummus", "Sándwich de pollo con pan blanco y salsa mayonesa", "Sandwich"], ok: 0, mono: true, ref: "m4_builder", linea: 0, exp: "Mismo proceso, representación vegetal. Salida verificada de M4_Builder.java." },
+      { t: "hueco", q: "Builder **fluido** (Effective Java): cada paso devuelve el propio builder para encadenar.", code: "static class Builder {\n    private boolean queso;\n    Builder conQueso() { queso = true; return ___; }\n    Pizza build() { return new ___(this); }\n}", huecos: ["this", "Pizza"], chips: ["null", "Builder", "new"], exp: "`return this` permite `new Pizza.Builder(\"grande\").conQueso().picante().build()`. `build()` llama al constructor **privado** de `Pizza` pasándole el builder." },
+      { t: "quiz", q: "¿Qué imprime `System.out.println(new Pizza.Builder(\"grande\").conQueso().picante().build());`?", ops: ["Pizza grande +queso +picante", "Pizza grande +queso +jamón +picante", "Pizza grande"], ok: 0, mono: true, ref: "m4_builder", linea: 2, exp: "Solo los pasos llamados activan opciones; `jamon` queda a `false`. Salida verificada." },
+      { t: "caza", q: "Esta cadena **no compila**: `new Pizza.Builder(\"m\").conJamon().picante().build()`. ¿Qué línea rompe la cadena?", code: "static class Builder {\n    private boolean jamon, picante;\n    void conJamon() { jamon = true; }\n    Builder picante() { picante = true; return this; }\n    Pizza build() { return new Pizza(this); }\n}", malas: [2], exp: "`conJamon()` devuelve `void`: después de él no hay nada sobre lo que llamar a `.picante()`. En un builder fluido **todos** los pasos devuelven `this`." }
+    ]},
+    { id: "n3", titulo: "Cuándo", icono: "🧭", ejercicios: [
+      { t: "patron", q: "Escenario: una petición HTTP tiene URL obligatoria y una docena de opciones (cabeceras, timeout, método, cuerpo...). Quieres crearla sin un constructor de 13 parámetros y que quede inmutable.", ok: "Builder", exp: "Es exactamente `HttpRequest.newBuilder().uri(...).timeout(...).GET().build()` del JDK 11. Muchas opciones + inmutabilidad = Builder." },
+      { t: "patron", q: "Escenario: botón + casilla + menú deben ser todos del mismo estilo visual, y habrá más estilos.", ok: "Abstract Factory", exp: "Familia de productos → Abstract Factory, no Builder. Builder construye **un** objeto complejo; Abstract Factory devuelve varios objetos **simples** que combinan (diap. 57)." },
+      { t: "clasifica", q: "¿Builder, Abstract Factory o Factory Method?", cajas: ["Builder", "Abstract Factory", "Factory Method"], items: [["`StringBuilder.append(...).append(...).toString()`", 0], ["Un objeto complejo montado en varios pasos opcionales", 0], ["Varios objetos simples que deben combinar entre sí", 1], ["Una subclase decide qué único producto crear", 2], ["`Locale.Builder().setLanguage(\"es\").setRegion(\"ES\").build()`", 0], ["`DocumentBuilderFactory.newInstance()` (crea parsers de una familia)", 1, "A pesar del nombre, es una fábrica abstracta: devuelve productos de la familia configurada."]], exp: "Diapositiva 57: Builder construye paso a paso; Abstract Factory se centra en familias. Y Factory Method: un producto, decidido por herencia." },
+      { t: "quiz", q: "Diapositiva 69: ¿cuál es la **desventaja** de Builder?", ops: ["Más código: una clase builder (o varias) y, en GoF, un director por cada producto", "El objeto queda mutable", "No permite opciones"], ok: 0, exp: "Un patrón siempre cuesta clases. Para una clase con dos parámetros, un constructor normal es mejor. Builder compensa con ≥ 4-5 parámetros opcionales." },
+      { t: "quiz", q: "`StringBuilder sb = new StringBuilder(); sb.append(\"a\").append(\"b\");` ¿Por qué se considera un Builder aunque no haya Director?", ops: ["Construye un objeto complejo (la cadena) paso a paso y lo entrega al final con `toString()`; el Director es opcional en la práctica", "No es un Builder", "Porque se llama Builder"], ok: 0, exp: "En el Builder moderno (Effective Java, Lombok `@Builder`) el cliente hace de director. GoF lo separa para poder reutilizar la secuencia de pasos." },
+      { t: "quiz", q: "Un compañero propone `Pizza p = new Pizza(); p.setTamano(\"grande\"); p.setQueso(true);` en vez de Builder. ¿Qué pierde?", ops: ["Inmutabilidad y validación: entre setter y setter la pizza está incompleta, y cualquiera puede cambiarla después", "Nada, es equivalente", "Velocidad"], ok: 0, exp: "Es el estilo JavaBeans. Builder entrega el producto completo y validado en `build()` y el producto puede ser `final` por dentro." }
+    ]}
+  ],
+  duelo: [
+    { q: "Constructor con 12 parámetros y nulls:", ops: ["Constructor telescópico", "Builder", "Singleton"], ok: 0 },
+    { q: "Quien sabe el ORDEN de los pasos:", ops: ["Director", "ConcreteBuilder", "Product"], ok: 0 },
+    { q: "Quien sabe CON QUÉ se hace cada paso:", ops: ["ConcreteBuilder", "Director", "Client"], ok: 0 },
+    { q: "`Cocinero` en los sándwiches es…", ops: ["Director", "Builder", "Product"], ok: 0 },
+    { q: "`Sandwich` es…", ops: ["Product", "Builder", "Director"], ok: 0 },
+    { q: "`getResult()` se lo pide el cliente a…", ops: ["El builder", "El director", "El producto"], ok: 0 },
+    { q: "Builder fluido: cada paso devuelve…", ops: ["this", "void", "el producto"], ok: 0, mono: true },
+    { q: "El producto se entrega…", ops: ["Completo, en build()", "A medias", "Nunca"], ok: 0 },
+    { q: "Builder separa construcción de…", ops: ["Representación", "Herencia", "Memoria"], ok: 0 },
+    { q: "`StringBuilder` es un…", ops: ["Builder", "Singleton", "Prototype"], ok: 0 },
+    { q: "`HttpRequest.newBuilder()...build()` es…", ops: ["Builder", "Abstract Factory", "Factory Method"], ok: 0 },
+    { q: "Varios objetos simples que combinan:", ops: ["Abstract Factory", "Builder", "Prototype"], ok: 0 },
+    { q: "Un objeto complejo en pasos:", ops: ["Builder", "Abstract Factory", "Singleton"], ok: 0 },
+    { q: "Desventaja de Builder:", ops: ["Más clases", "Objeto mutable", "Sin opciones"], ok: 0 },
+    { q: "Constructor vacío + setters es el estilo…", ops: ["JavaBeans", "Builder", "GoF"], ok: 0 },
+    { q: "Lo que suele construir un Builder (diap. 57):", ops: ["Un Composite", "Un Singleton", "Un enum"], ok: 0 },
+    { q: "Builder con 2 parámetros obligatorios y 0 opcionales:", ops: ["Sobra: constructor normal", "Imprescindible", "Mejor Prototype"], ok: 0 },
+    { q: "Ventaja de la diap. 69:", ops: ["Responsabilidad única", "Menos clases", "Más rápido"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 5, titulo: "Prototype: clónalo",
+  intro: "Copiar un objeto parece fácil... hasta que `usuario2 = usuario1` cambia los dos. Prototype: el objeto **se clona a sí mismo** sin que el cliente conozca su clase. Como la mitosis: la célula original hace la copia.",
+  niveles: [
+    { id: "n1", titulo: "Copiar no es clonar", icono: "🧬", ejercicios: [
+      { t: "quiz", q: "Diapositiva 72, \"tentaciones\": `Usuario alias = original; alias.setEdad(21); System.out.println(original);` con `original` = Ramón de 20 años y rol `alumno`. ¿Qué imprime?", ops: ["Ramón (21) [alumno]", "Ramón (20) [alumno]", "null"], ok: 0, mono: true, ref: "m5_prototype", linea: 0, exp: "`alias = original` **no copia nada**: son dos nombres del mismo objeto. Cambiar la edad por `alias` cambia `original`. Salida verificada de M5_Prototype.java." },
+      { t: "quiz", q: "La segunda tentación de la diap. 72: `u2 = new Usuario(); u2.setEdad(u1.getEdad()); u2.setNombre(u1.getNombre());`... ¿Qué problema tiene?", ops: ["Tedioso y frágil: hay que conocer todos los atributos (y los privados no se ven desde fuera); si añaden un campo, la copia queda incompleta", "No compila", "Crea un alias"], ok: 0, exp: "Quien mejor sabe copiar un objeto es **el propio objeto**: por eso el patrón pone `clone()` dentro de la clase." },
+      { t: "quiz", q: "Propósito de Prototype (diap. 70):", ops: ["Crear objetos nuevos clonando una instancia existente, sin que el código dependa de su clase concreta", "Garantizar una única instancia", "Construir paso a paso"], ok: 0, exp: "Dos ideas: **copiar** (en vez de construir desde cero) y **sin conocer la clase** (el cliente llama a `prototipo.clone()` y recibe algo del mismo tipo)." },
+      { t: "hueco", q: "Completa el Prototype en Java.", code: "class Usuario implements ___ {\n    @Override\n    public Usuario clone() {\n        try {\n            return (Usuario) ___.clone();\n        } catch (CloneNotSupportedException e) {\n            throw new AssertionError(e);\n        }\n    }\n}", huecos: ["Cloneable", "super"], chips: ["Prototype", "this", "Object"], exp: "`Cloneable` es la interfaz marcadora que autoriza a `Object.clone()` (sin ella lanza `CloneNotSupportedException`). `super.clone()` hace la copia campo a campo." },
+      { t: "empareja", q: "Une cada participante (diap. 76) con el ejemplo GoF del editor gráfico.", pares: [["Prototype", "`Graphic`: declara la interfaz para clonarse"], ["ConcretePrototype", "`Staff`, `WholeNote`, `HalfNote`: implementan `clone()`"], ["Client", "`GraphicTool`: crea objetos pidiéndole a un prototipo que se clone"]], exp: "La herramienta de dibujo no sabe si está clonando un pentagrama o una nota: solo llama a `clone()`." }
+    ]},
+    { id: "n2", titulo: "Superficial o profunda", icono: "🪞", ejercicios: [
+      { t: "quiz", q: "`Usuario copia = original.clone(); copia.setEdad(30); copia.addRol(\"admin\"); System.out.println(original);` ¿Qué imprime, si `clone()` es `super.clone()` (copia superficial) y `original` era Ramón (21) [alumno]?", ops: ["Ramón (21) [alumno, admin]", "Ramón (21) [alumno]", "Ramón (30) [alumno, admin]"], ok: 0, mono: true, ref: "m5_prototype", linea: 1, exp: "La edad (un `int`) se copió, pero la **lista de roles es la misma** en los dos objetos: `addRol` por la copia aparece en el original. Es el error número uno con Prototype." },
+      { t: "quiz", q: "Y `System.out.println(copia);` en ese mismo programa imprime...", ops: ["Ramón (30) [alumno, admin]", "Ramón (21) [alumno, admin]", "Ramón (30) [admin]"], ok: 0, mono: true, ref: "m5_prototype", linea: 2, exp: "La copia tiene su propia edad (30) pero comparte la lista. Salida verificada." },
+      { t: "quiz", q: "¿Cómo se arregla?", ops: ["Copia profunda: en `clone()`, además de `super.clone()`, crear una lista nueva: `u.roles = new ArrayList<>(roles)`", "No se puede", "Usando `==`"], ok: 0, exp: "Copia **profunda** = copiar también los objetos de dentro (y los de dentro de esos, si hace falta). En M5_Prototype.java es `clonProfundo()`." },
+      { t: "caza", q: "Este `clone()` deja la lista compartida. ¿Qué línea falta corregir (donde debería crearse la lista nueva)?", code: "public Usuario clone() {\n    Usuario u;\n    try { u = (Usuario) super.clone(); }\n    catch (CloneNotSupportedException e) { throw new AssertionError(e); }\n    u.roles = roles;\n    return u;\n}", malas: [4], exp: "`u.roles = roles` asigna la **misma** lista (y además es redundante: `super.clone()` ya lo hizo). Debe ser `u.roles = new ArrayList<>(roles);`." },
+      { t: "quiz", q: "`Usuario profunda = original.clonProfundo(); profunda.addRol(\"becario\"); System.out.println(original);`", ops: ["Ramón (21) [alumno, admin]", "Ramón (21) [alumno, admin, becario]", "Ramón (21) [alumno]"], ok: 0, mono: true, ref: "m5_prototype", linea: 3, exp: "Con copia profunda el original ya no se entera. (Sigue teniendo `admin` por el experimento anterior.) Salida verificada." },
+      { t: "ordena", q: "Ordena los pasos de `clonProfundo()`.", lineas: ["Usuario u = clone();", "u.roles = new ArrayList<>(roles);", "return u;"], extra: ["u.roles = roles;"], exp: "Primero la copia superficial, después se sustituyen las referencias compartidas por copias nuevas, y se devuelve." }
+    ]},
+    { id: "n3", titulo: "Cuándo", icono: "🧭", ejercicios: [
+      { t: "patron", q: "Escenario (diap. 78): una tienda guarda un televisor \"tipo\" de cada modelo (Plasma, LCD) con todos sus datos; para cada venta se parte de ese modelo y se cambia solo el color. Hay un `HashMap<String, TV> prototipos`.", ok: "Prototype", exp: "Es un **registro de prototipos**: `prototipos.get(\"plasma\").clone()`. Objetos preconfigurados que se copian y se retocan." },
+      { t: "patron", q: "Escenario: un videojuego crea 200 enemigos iguales por oleada; construir cada uno desde cero (cargar texturas, calcular rutas) es caro.", ok: "Prototype", exp: "Configurar una vez y clonar 199 veces. Es el uso clásico en motores de juegos (y en \"plantillas de documentos\", diap. 70)." },
+      { t: "patron", q: "Escenario: tienes `CirculoRojo`, `CirculoAzul`, `CirculoGrande`... subclases que solo se diferencian en cómo inicializan sus atributos (diap. 75).", ok: "Prototype", exp: "Diapositiva 75: \"reducir la cantidad de subclases que solo se diferencian en la forma en que inicializan sus objetos\". Un `Circulo` prototipo por variante, y a clonar." },
+      { t: "quiz", q: "Diapositiva 77: Abstract Factory y Prototype pueden usarse juntos. ¿Cómo?", ops: ["La fábrica guarda un prototipo por producto y fabrica clonándolo, en vez de con `new`", "Prototype sustituye a la fábrica", "No se pueden combinar"], ok: 0, exp: "Una `FabricaUI` con un `botonPrototipo` y una `casillaPrototipo`: `crearBoton()` devuelve `botonPrototipo.clone()`. Cambiar de familia = cambiar los prototipos, sin subclases de fábrica." },
+      { t: "clasifica", q: "¿`clone()` o `new`?", cajas: ["Clonar (Prototype)", "Crear con new"], items: [["Objeto caro de inicializar que se repite muchas veces con pocos cambios", 0], ["Objeto simple con dos campos y constructor claro", 1], ["No conoces la clase concreta del objeto que quieres duplicar", 0], ["Quieres un objeto limpio, sin estado heredado de otro", 1], ["Plantillas de documento preconfiguradas (diap. 70)", 0], ["Una única instancia global", 1, "Eso es Singleton, justo lo contrario de clonar."]], exp: "Clona cuando copiar es más barato o más seguro que construir, o cuando no conoces la clase. Para lo sencillo, `new`." },
+      { t: "quiz", q: "Effective Java (ítem 13) desaconseja `Cloneable`. ¿Qué alternativa propone para el mismo patrón?", ops: ["Un constructor de copia `new Usuario(otro)` o un método estático `Usuario.copiaDe(otro)`", "No copiar nunca", "Serializar a disco"], ok: 0, exp: "`Cloneable` no declara `clone()`, obliga a capturar una excepción y no funciona bien con campos `final`. El patrón Prototype es la **idea**; el constructor de copia es otra implementación válida." }
+    ]}
+  ],
+  duelo: [
+    { q: "`b = a;` con objetos crea…", ops: ["Un alias", "Una copia", "Un clon"], ok: 0 },
+    { q: "Interfaz marcadora para clonar en Java:", ops: ["Cloneable", "Prototype", "Copyable"], ok: 0, mono: true },
+    { q: "`super.clone()` hace copia…", ops: ["Superficial", "Profunda", "Ninguna"], ok: 0 },
+    { q: "Lista compartida tras clonar = copia…", ops: ["Superficial", "Profunda", "Perfecta"], ok: 0 },
+    { q: "Copiar también los objetos de dentro:", ops: ["Copia profunda", "Copia superficial", "Alias"], ok: 0 },
+    { q: "`GraphicTool` en el ejemplo GoF es…", ops: ["Client", "Prototype", "ConcretePrototype"], ok: 0 },
+    { q: "`HashMap<String, TV> prototipos` es un…", ops: ["Registro de prototipos", "Singleton", "Builder"], ok: 0 },
+    { q: "200 enemigos iguales por oleada:", ops: ["Prototype", "Singleton", "Builder"], ok: 0 },
+    { q: "Analogía de Prototype:", ops: ["Mitosis celular", "El Gobierno", "Una casa"], ok: 0 },
+    { q: "Subclases que solo cambian la inicialización:", ops: ["Prototype", "Factory Method", "Singleton"], ok: 0 },
+    { q: "Abstract Factory + Prototype:", ops: ["La fábrica clona prototipos", "No se combinan", "Prototype es la fábrica"], ok: 0 },
+    { q: "Excepción de `Object.clone()` sin Cloneable:", ops: ["CloneNotSupportedException", "NullPointerException", "IOException"], ok: 0, mono: true },
+    { q: "Alternativa a Cloneable (Effective Java):", ops: ["Constructor de copia", "Reflexión", "Serializar"], ok: 0 },
+    { q: "Quién sabe mejor cómo copiarse:", ops: ["El propio objeto", "El cliente", "El compilador"], ok: 0 },
+    { q: "Prototype es patrón de…", ops: ["Objeto", "Clase", "Comportamiento"], ok: 0 },
+    { q: "Plantillas de documentos (diap. 70):", ops: ["Prototype", "Builder", "Singleton"], ok: 0 },
+    { q: "Patrones que se benefician de Prototype (diap. 77):", ops: ["Composite y Decorator", "Singleton", "Ninguno"], ok: 0 },
+    { q: "Un objeto simple de dos campos:", ops: ["Mejor new", "Prototype", "Builder"], ok: 0 }
+  ]
+},
+{
+  tema: "1a", num: 6, titulo: "El gran duelo: ¿qué patrón?",
+  intro: "Ya conoces los cinco. Ahora toca lo difícil: **reconocerlos en código real**, **elegir** el adecuado para un escenario y, sobre todo, saber **cuándo no usar ninguno**. Esto es lo que pregunta el examen y la entrevista.",
+  niveles: [
+    { id: "n1", titulo: "Reconoce el patrón en el código", icono: "🔎", ejercicios: [
+      { t: "patron", q: "¿Qué patrón es?", code: "public final class Audio {\n    private static Audio instancia;\n    private Audio() { }\n    public static Audio get() {\n        if (instancia == null) instancia = new Audio();\n        return instancia;\n    }\n}", ok: "Singleton", exp: "Constructor privado + campo estático + acceso global. Singleton de libro." },
+      { t: "patron", q: "¿Qué patrón es?", code: "abstract class Informe {\n    protected abstract Exportador crearExportador();\n    public void generar() {\n        Exportador e = crearExportador();\n        e.exportar(datos());\n    }\n}\nclass InformePdf extends Informe {\n    protected Exportador crearExportador() { return new ExportadorPdf(); }\n}", ok: "Factory Method", exp: "Un producto (`Exportador`), decidido por la subclase mediante un método abstracto que usa el padre. Factory Method con su Template Method `generar()`." },
+      { t: "patron", q: "¿Qué patrón es?", code: "interface FabricaTema {\n    Fondo crearFondo();\n    Texto crearTexto();\n    Boton crearBoton();\n}\nclass TemaOscuro implements FabricaTema { ... }\nclass TemaClaro implements FabricaTema { ... }", ok: "Abstract Factory", exp: "Tres productos que combinan y varias familias: Abstract Factory. Varios métodos de fabricación juntos (diap. 46)." },
+      { t: "patron", q: "¿Qué patrón es?", code: "Correo c = new Correo.Builder(\"ana@ceu.es\")\n    .asunto(\"Notas\")\n    .adjuntar(\"notas.pdf\")\n    .prioridad(ALTA)\n    .build();", ok: "Builder", exp: "Un objeto con un obligatorio y varios opcionales, montado paso a paso y entregado completo en `build()`." },
+      { t: "patron", q: "¿Qué patrón es?", code: "Forma plantilla = registro.get(\"flecha-roja\");\nForma nueva = plantilla.clone();\nnueva.mover(10, 20);\nlienzo.add(nueva);", ok: "Prototype", exp: "Registro de prototipos + `clone()` + retoque: Prototype. El cliente no sabe si la forma es un `Circulo` o una `Flecha`." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Util {\n    static Conexion crear(String tipo) {\n        if (tipo.equals(\"mysql\")) return new ConexionMySql();\n        if (tipo.equals(\"oracle\")) return new ConexionOracle();\n        throw new IllegalArgumentException(tipo);\n    }\n}", ok: "Ninguno: basta un new", ops: ["Factory Method", "Abstract Factory", "Ninguno: basta un new"], exp: "Es una **fábrica simple** (método estático con `if`): no hay subclases que decidan (no es Factory Method) ni familias (no es Abstract Factory). Útil, pero no es un patrón GoF. La opción \"ninguno\" es la honesta." },
+      { t: "patron", q: "¿Qué patrón es?", code: "enum Config {\n    INSTANCIA;\n    private Properties props = cargar();\n    public String get(String clave) { return props.getProperty(clave); }\n}", ok: "Singleton", exp: "El Singleton con `enum` (Effective Java): una sola constante garantizada por la JVM." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Pedido {\n    private String cliente;\n    private List<Linea> lineas = new ArrayList<>();\n    public Pedido() { }\n    public void setCliente(String c) { cliente = c; }\n    public void addLinea(Linea l) { lineas.add(l); }\n}", ok: "Ninguno: basta un new", exp: "Constructor vacío + setters: estilo JavaBeans, no Builder. No hay `build()` que entregue el objeto completo ni invariantes. Si `Pedido` necesitara validación y muchas opciones, **entonces** Builder." }
+    ]},
+    { id: "n2", titulo: "Elige para el escenario", icono: "🎯", ejercicios: [
+      { t: "patron", q: "Una app de logística hacía todo con `new Camion()`. Ahora también envía por barco, y mañana por tren. El código de planificar rutas debe seguir igual.", ok: "Factory Method", exp: "El ejemplo de Refactoring.Guru: `Logistica.crearTransporte()` sobrescrito por `LogisticaMar` y `LogisticaTierra`. Un producto (`Transporte`), decidido por subclase." },
+      { t: "patron", q: "Una tienda de muebles vende sillas, sofás y mesas en estilo moderno, victoriano y art déco. Los clientes se enfadan si la silla no combina con el sofá.", ok: "Abstract Factory", exp: "Familias (estilos) × productos (silla, sofá, mesa). Abstract Factory garantiza que todo lo que sale de `FabricaVictoriana` combina." },
+      { t: "patron", q: "El registro de auditoría de la aplicación debe escribir todos los eventos en el mismo fichero, en orden, desde cualquier módulo.", ok: "Singleton", exp: "Un recurso único (el fichero) con acceso global. Es el caso clásico del logger (aunque en apps grandes se inyecta)." },
+      { t: "patron", q: "Un editor de diagramas: el usuario selecciona una figura ya decorada (color, sombra, texto) y pulsa Ctrl+D para duplicarla.", ok: "Prototype", exp: "Duplicar un objeto con estado complejo sin saber qué figura es: `seleccion.clone()`." },
+      { t: "patron", q: "Un informe PDF tiene título obligatorio y hasta 15 opciones (márgenes, cabecera, pie, marca de agua, orientación...). Los constructores actuales tienen 6 sobrecargas.", ok: "Builder", exp: "Constructores telescópicos → Builder. Diapositiva 68: \"larga lista de constructores con diferentes parámetros\"." },
+      { t: "patron", q: "Una clase `Punto(x, y)` inmutable con dos enteros. Un compañero quiere \"aplicarle un patrón creacional para que quede profesional\".", ok: "Ninguno: basta un new", exp: "Cargo cult (Cornell CS2110): usar patrones sin problema que resolver. `new Punto(3, 4)` es perfecto. Un patrón que no resuelve un problema solo añade clases." },
+      { t: "patron", q: "Un videojuego necesita que cada nivel cree su propio tipo de **jefe final**; hay un solo jefe por nivel y la lógica de la pelea es común.", ok: "Factory Method", exp: "Un producto por subclase con lógica común en el padre: Factory Method. Si el nivel creara jefe + esbirros + escenario que combinan, sería Abstract Factory." },
+      { t: "patron", q: "El sistema debe conectar a MySQL o a Oracle según configuración; para cada uno hay conexión, DAO de usuarios y DAO de pedidos, que deben ser compatibles entre sí.", ok: "Abstract Factory", exp: "Familia de objetos (conexión + DAOs) por motor. El ejemplo DAO de la diap. 41." }
+    ]},
+    { id: "n3", titulo: "Smells, combinaciones y cuándo no", icono: "🧪", ejercicios: [
+      { t: "clasifica", q: "Cada smell (olor a código) tiene su refactorización a patrón. ¿Cuál?", cajas: ["Builder", "Factory Method", "Abstract Factory", "Singleton"], items: [["Constructor con 9 parámetros y nulls", 0], ["`new ClaseConcreta()` repartidos por toda la lógica de negocio, que cambian cuando cambia la clase", 1], ["Productos de familias distintas mezclados por error (botón Win con casilla Mac)", 2], ["Varias copias de un objeto que debería ser único (dos cachés distintas en memoria)", 3], ["Seis sobrecargas del constructor para cubrir combinaciones de opciones", 0], ["Un `if/else` que elige la subclase a instanciar dentro de un algoritmo que debería ser común", 1]], exp: "Kerievsky (*Refactoring to Patterns*) les pone nombre: *Replace Constructors with Creation Methods*, *Introduce Polymorphic Creation with Factory Method*, *Encapsulate Composite with Builder*, *Limit Instantiation with Singleton*... y también **Inline Singleton**: el camino de vuelta." },
+      { t: "caza", q: "Patrón mal usado. ¿Qué línea convierte este Singleton en un problema para los tests?", tag: "CAZA EL ANTIPATRÓN", code: "final class Sesion {\n    private static Sesion instancia;\n    private String usuario;\n    private Sesion() { }\n    public static Sesion get() {\n        if (instancia == null) instancia = new Sesion();\n        return instancia;\n    }\n    public void setUsuario(String u) { usuario = u; }\n}", malas: [8], pista: "¿Qué queda vivo entre un test y el siguiente?", exp: "Un Singleton con **estado mutable** (`setUsuario`) es una variable global: el usuario que puso un test lo ve el siguiente. Además hay muchas sesiones a la vez (misión 1). Solución: pasar la sesión como parámetro." },
+      { t: "empareja", q: "Une cada patrón con su frase nemotécnica.", pares: [["Singleton", "\"Solo puede quedar uno\""], ["Factory Method", "\"Que decida la subclase\""], ["Abstract Factory", "\"Familias que combinan\""], ["Builder", "\"Paso a paso y completo\""], ["Prototype", "\"Copia y retoca\""]], exp: "Cinco frases, cinco intenciones. Elige el patrón por la **intención**, no por el parecido del diagrama." },
+      { t: "quiz", q: "Diapositivas 8, 41, 57 y 77: ¿qué combinación NO tiene sentido?", ops: ["Singleton que clona Prototypes para garantizar que hay muchas instancias", "Abstract Factory implementada con Factory Methods", "Abstract Factory que fabrica clonando Prototypes", "Builder que construye un Composite"], ok: 0, exp: "Las otras tres están en las diapositivas del profesor. Singleton y \"muchas instancias\" se contradicen." },
+      { t: "quiz", q: "¿Cuál es la pregunta correcta antes de aplicar un patrón?", ops: ["¿Qué va a cambiar en este código y qué quiero aislar de ese cambio?", "¿Qué patrón queda más profesional?", "¿Cuál tiene más clases?"], ok: 0, exp: "Factory Method aísla **qué producto**; Abstract Factory, **qué familia**; Builder, **cómo se monta**; Prototype, **de qué copia parte**; Singleton, **cuántas instancias**. Si nada va a cambiar, no hace falta patrón." },
+      { t: "clasifica", q: "Ejemplos reales del JDK y frameworks: ¿qué patrón?", cajas: ["Singleton", "Factory Method", "Abstract Factory", "Builder", "Prototype"], items: [["`Runtime.getRuntime()`", 0], ["`Calendar.getInstance()` (devuelve el calendario de la región)", 1, "Método de fabricación: devuelve un producto (`GregorianCalendar`, `JapaneseImperialCalendar`...) según la configuración."], ["`DocumentBuilderFactory.newInstance()`", 2], ["`StringBuilder` / `HttpRequest.newBuilder()`", 3], ["`Object.clone()` con `Cloneable`", 4], ["Spring: bean con `scope=\"prototype\"` (una instancia nueva por petición)", 4, "Spring copia el nombre de GoF: el contenedor fabrica una instancia nueva cada vez; `scope=\"singleton\"` es una por contenedor, no por JVM."]], exp: "Caza de patrones en código real (lab de Duke CompSci 307): lo importante es ver la **intención** detrás del nombre, no el nombre." }
+    ]}
+  ],
+  duelo: [
+    { q: "Constructor privado + getInstancia():", ops: ["Singleton", "Builder", "Prototype"], ok: 0 },
+    { q: "Subclase sobrescribe `crearX()`:", ops: ["Factory Method", "Abstract Factory", "Builder"], ok: 0 },
+    { q: "`crearBoton()` + `crearCasilla()` + `crearMenu()`:", ops: ["Abstract Factory", "Factory Method", "Prototype"], ok: 0 },
+    { q: "`.a().b().c().build()`:", ops: ["Builder", "Prototype", "Singleton"], ok: 0 },
+    { q: "`registro.get(\"x\").clone()`:", ops: ["Prototype", "Builder", "Singleton"], ok: 0 },
+    { q: "`static crear(String tipo)` con if/else:", ops: ["Fábrica simple (no GoF)", "Factory Method", "Abstract Factory"], ok: 0 },
+    { q: "Camiones → barcos → trenes:", ops: ["Factory Method", "Builder", "Singleton"], ok: 0 },
+    { q: "Silla + sofá + mesa del mismo estilo:", ops: ["Abstract Factory", "Builder", "Prototype"], ok: 0 },
+    { q: "Ctrl+D duplicar figura decorada:", ops: ["Prototype", "Builder", "Factory Method"], ok: 0 },
+    { q: "15 opciones de un informe:", ops: ["Builder", "Abstract Factory", "Singleton"], ok: 0 },
+    { q: "`Punto(x, y)` inmutable:", ops: ["Ningún patrón", "Builder", "Prototype"], ok: 0 },
+    { q: "Singleton con setters y tests:", ops: ["Antipatrón", "Perfecto", "Builder"], ok: 0 },
+    { q: "Inline Singleton (Kerievsky) es…", ops: ["Quitar un Singleton", "Crear uno", "Clonarlo"], ok: 0 },
+    { q: "`Runtime.getRuntime()`:", ops: ["Singleton", "Builder", "Prototype"], ok: 0 },
+    { q: "`DocumentBuilderFactory`:", ops: ["Abstract Factory", "Builder", "Singleton"], ok: 0 },
+    { q: "`StringBuilder`:", ops: ["Builder", "Abstract Factory", "Prototype"], ok: 0 },
+    { q: "`Calendar.getInstance()`:", ops: ["Factory Method", "Singleton", "Builder"], ok: 0 },
+    { q: "Spring scope=\"prototype\":", ops: ["Instancia nueva por petición", "Una por JVM", "Una por hilo"], ok: 0 },
+    { q: "Elige el patrón por…", ops: ["La intención", "El diagrama", "El nombre"], ok: 0 },
+    { q: "\"Solo puede quedar uno\":", ops: ["Singleton", "Builder", "Prototype"], ok: 0 },
+    { q: "\"Que decida la subclase\":", ops: ["Factory Method", "Abstract Factory", "Builder"], ok: 0 },
+    { q: "\"Familias que combinan\":", ops: ["Abstract Factory", "Factory Method", "Prototype"], ok: 0 },
+    { q: "\"Paso a paso y completo\":", ops: ["Builder", "Prototype", "Singleton"], ok: 0 },
+    { q: "\"Copia y retoca\":", ops: ["Prototype", "Builder", "Singleton"], ok: 0 },
+    { q: "Cargo cult de patrones =", ops: ["Usarlos sin problema que resolver", "Usar muchos a la vez", "No usarlos"], ok: 0 }
+  ]
+}];
+
+</script>
+<script>
+(function(){
+"use strict";
+var MODO="escritorio",RUTA_MISION="tema1a-mision{n}.html";
+if(MODO==="movil")document.body.classList.add("movil");
+var KEY="pat_maestro_1a";
+var est=load()||{pts:0,mejorRacha:0,dojo:{n:0,ok:0},anim:{},baraja:{},sesion:0,escape:{mejor:0,veces:0},logros:{},decisorNinguno:false};
+var racha=0,vista="mapa",params={};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;if(racha>=10)logro("racha10");save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+/*MOTOR-INICIO*/
+var PATRONES=["Singleton","Factory Method","Abstract Factory","Builder","Prototype","Ninguno: basta un new"];
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+var KW=/\b(abstract|class|interface|enum|extends|implements|public|private|protected|static|final|new|return|this|super|void|if|else|for|while|try|catch|throw|throws|import|package|synchronized|instanceof|null|true|false|int|long|boolean|double|String|List|ArrayList|Map|HashMap|Object|override)\b/g;
+function hlJava(l){var e=esc(l);var m=e.match(/^(.*?)(\/\/.*)$/);var cmt="";if(m){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ e=e.replace(/("[^"]*")/g,'\u0001$1\u0002');e=e.replace(KW,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g,'<span class="t">$1</span>');
+ e=e.replace(/\u0001(.*?)\u0002/g,function(_,s){return '<span class="s">'+s.replace(/<[^>]+>/g,"")+'</span>'});return e+cmt}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+hlJava(l)+'</span>\n'});return '<pre>'+out.replace(/\n$/,"")+'</pre>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+e+'</span>\n'});pre.innerHTML='<pre>'+html.replace(/\n$/,"")+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+
+// ------------------------------------------------------------ utilidades propias
+function patron(id){for(var i=0;i<PATRONES_DATOS.length;i++)if(PATRONES_DATOS[i].id===id)return PATRONES_DATOS[i];return null}
+function todosEjercicios(filtro){var out=[];MISIONES.forEach(function(m){m.niveles.forEach(function(nv){nv.ejercicios.forEach(function(ej){if(!filtro||filtro(m,ej))out.push({m:m,ej:ej})})})});return out}
+function logro(id){if(est.logros[id])return;est.logros[id]=Date.now();save();var L=LOGROS.filter(function(l){return l.id===id})[0];if(!L)return;
+ var t=h("div",{class:"logro",style:"position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)"},[h("span",{class:"ic"},[L.icono]),h("span",{},["Logro: "+L.t])]);document.body.appendChild(t);setTimeout(function(){t.remove()},3200);comprobarMaestro()}
+function comprobarMaestro(){var caja3=Object.keys(est.baraja).filter(function(k){return est.baraja[k].caja>=3}).length;if(est.dojo.n>=50&&caja3>=20&&est.logros.escape)logro("maestro")}
+function dominio(p){var anim=est.anim[p.id]?1:0;var cartas=tarjetasDe(p.id),c3=cartas.filter(function(c){return est.baraja[c.id]&&est.baraja[c.id].caja>=3}).length,bar=cartas.length?c3/cartas.length:0;
+ var d=est.dojo["p"+p.mision]||{n:0,ok:0},dojo=d.n?Math.min(1,d.ok/Math.max(d.n,8)):0;return Math.round(100*(0.2*anim+0.4*bar+0.4*dojo))}
+
+// ------------------------------------------------------------ navegación
+var VISTAS=[["mapa","🗺️","Mapa"],["explorar","🔍","Explorar"],["dojo","🥋","Dojo"],["baraja","🃏","Baraja"],["escape","🔓","Escape"],["decisor","🧭","Decisor"],["logros","🏆","Logros"]];
+function pintarNav(){var lado=$("#navlado"),abajo=$("#navabajo");lado.innerHTML="";abajo.innerHTML="";
+ VISTAS.forEach(function(v){lado.appendChild(h("a",{href:"#"+v[0],class:vista===v[0]?"cur":""},[h("span",{class:"ic"},[v[1]]),v[2]]))});
+ lado.appendChild(h("p",{class:"mut"},["Tema 1a · Patrones de creación. El progreso se guarda en este dispositivo."]));
+ VISTAS.slice(0,5).forEach(function(v){abajo.appendChild(h("a",{href:"#"+v[0],class:vista===v[0]||(v[0]==="mapa"&&(vista==="decisor"||vista==="logros"))?"cur":""},[h("span",{class:"ic"},[v[1]]),v[2]]))})}
+function ir(hash){location.hash=hash}
+function ruta(){var hsh=location.hash.replace(/^#/,"")||"mapa",partes=hsh.split("/");vista=partes[0];params={a:partes[1],b:partes[2]};var app=$("#app");app.innerHTML="";window.scrollTo(0,0);pintarNav();
+ var f={mapa:mapa,explorar:explorar,dojo:dojo,baraja:baraja,escape:escape,decisor:decisor,logros:logros}[vista]||mapa;f(app);hdr()}
+window.addEventListener("hashchange",ruta);
+
+// ------------------------------------------------------------ mapa
+function mapa(app){app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["TEMA 1a · PATRONES DE CREACIÓN"]),h("h1",{},["Maestro de patrones"]),
+   h("p",{html:md("Cinco patrones, una pregunta cada uno: **¿quién hace el `new` y cómo?** Explora, anima, decide, entrena y escapa.")}),
+   h("p",{class:"mut"},[est.pts+" puntos · mejor racha "+est.mejorRacha+" · "+est.dojo.n+" retos en el dojo · "+Object.keys(est.logros).length+"/"+LOGROS.length+" logros"])]));
+ PATRONES_DATOS.forEach(function(p){var d=dominio(p);app.appendChild(h("div",{class:"card patron",on:{click:function(){ir("explorar/"+p.id)}}},[h("div",{class:"ic"},[p.icono]),h("div",{style:"flex:1"},[h("b",{},[p.nombre]),h("small",{},["«"+p.frase+"» · "+p.pregunta])]),
+   h("div",{class:"anillo",style:"background:conic-gradient(var(--acc) "+d+"%, var(--bor) 0)"},[h("div",{style:"background:var(--card);width:40px;height:40px;border-radius:50%;display:grid;place-items:center"},[d+"%"])])]))});
+ app.appendChild(h("div",{class:"grid3"},[
+   h("div",{class:"card patron",on:{click:function(){ir("dojo/reto")}}},[h("div",{class:"ic"},["🎲"]),h("div",{},[h("b",{},["Reto del día"]),h("small",{},["Un ejercicio al azar de las 7 misiones"])])]),
+   h("div",{class:"card patron",on:{click:function(){ir("decisor")}}},[h("div",{class:"ic"},["🧭"]),h("div",{},[h("b",{},["¿Qué patrón necesito?"]),h("small",{},["El decisor en cinco preguntas"])])]),
+   h("div",{class:"card patron",on:{click:function(){ir("logros")}}},[h("div",{class:"ic"},["🏆"]),h("div",{},[h("b",{},["Logros"]),h("small",{},[Object.keys(est.logros).length+" de "+LOGROS.length])])])]));
+ app.appendChild(h("div",{class:"card"},[h("h2",{},["Comparador rápido"]),h("div",{style:"overflow-x:auto"},[tablaComparador()])]));
+ app.appendChild(h("div",{class:"card"},[h("h2",{},["Misiones del móvil y transparencias"]),h("p",{class:"mut"},["Cada misión tiene su página de retos (funciona sin conexión) y su PDF."]),
+   h("div",{class:"chips"},MISIONES.map(function(m){return h("a",{class:"chip txt",href:RUTA_MISION.replace("{n}",m.num)},["Misión "+m.num+" · "+m.titulo])}))]))}
+function tablaComparador(){var t=h("table",{class:"cmp"});t.appendChild(h("tr",{},[h("th",{},["Patrón"]),h("th",{},["Crea"]),h("th",{},["Quién decide"]),h("th",{},["Tipo"]),h("th",{},["Pregunta"])]));
+ var crea={singleton:"La única instancia","factory-method":"Un producto","abstract-factory":"Una familia",builder:"Un objeto complejo por pasos",prototype:"Una copia"},quien={singleton:"La propia clase","factory-method":"La subclase (herencia)","abstract-factory":"El objeto fábrica",builder:"Builder + Director",prototype:"El propio objeto (clone)"};
+ PATRONES_DATOS.forEach(function(p){t.appendChild(h("tr",{},[h("td",{},[h("b",{},[p.nombre])]),h("td",{},[crea[p.id]]),h("td",{},[quien[p.id]]),h("td",{},[p.tipo]),h("td",{},[p.pregunta])]))});return t}
+
+// ------------------------------------------------------------ explorar
+function explorar(app){var p=patron(params.a);if(!p){app.appendChild(h("div",{class:"card"},[h("h2",{},["Elige un patrón"])]));PATRONES_DATOS.forEach(function(q){app.appendChild(h("div",{class:"card patron",on:{click:function(){ir("explorar/"+q.id)}}},[h("div",{class:"ic"},[q.icono]),h("div",{},[h("b",{},[q.nombre]),h("small",{},[q.frase])])]))});return}
+ var sub=params.b||"problema";$("#htitle").textContent=p.nombre;
+ app.appendChild(h("div",{class:"card"},[h("div",{class:"fila"},[h("span",{style:"font-size:34px"},[p.icono]),h("div",{},[h("h1",{style:"margin:0"},[p.nombre]),h("span",{class:"mut"},["«"+p.frase+"» · Misión "+p.mision+" · patrón de "+p.tipo])])]),h("p",{html:md("**Intención (GoF):** "+p.intencion)})]));
+ var tabs=h("div",{class:"tabs"});[["problema","Problema → solución"],["diagrama","Diagrama"],["animacion","Animación"],["codigo","Código"],["mundo","Mundo real y trampas"]].forEach(function(t){tabs.appendChild(h("button",{class:sub===t[0]?"cur":"",on:{click:function(){ir("explorar/"+p.id+"/"+t[0])}}},[t[1]]))});app.appendChild(tabs);
+ ({problema:exProblema,diagrama:exDiagrama,animacion:exAnimacion,codigo:exCodigo,mundo:exMundo}[sub]||exProblema)(app,p);
+ var i=PATRONES_DATOS.indexOf(p);app.appendChild(h("div",{class:"fila"},[i>0?h("a",{class:"btn sec",href:"#explorar/"+PATRONES_DATOS[i-1].id+"/"+sub},["‹ "+PATRONES_DATOS[i-1].nombre]):null,h("a",{class:"btn sec",href:"#dojo/m"+p.mision},["Entrenar "+p.nombre+" en el dojo"]),i<PATRONES_DATOS.length-1?h("a",{class:"btn sec",href:"#explorar/"+PATRONES_DATOS[i+1].id+"/"+sub},[PATRONES_DATOS[i+1].nombre+" ›"]):null]))}
+function exProblema(app,p){app.appendChild(h("div",{class:"grid2"},[
+   h("div",{class:"card"},[h("span",{class:"tag",style:"background:var(--badp);color:var(--bad)"},["EL PROBLEMA"]),h("p",{html:md(p.problema)})]),
+   h("div",{class:"card"},[h("span",{class:"tag"},["ANALOGÍA · "+p.analogia.titulo]),h("p",{html:md(p.analogia.texto)})])]));
+ app.appendChild(h("div",{class:"grid2"},[
+   h("div",{class:"card"},[h("span",{class:"tag",style:"background:var(--okp);color:var(--ok)"},["CUÁNDO SÍ"]),h("ul",{},p.cuando.map(function(c){return h("li",{html:md(c)})}))]),
+   h("div",{class:"card"},[h("span",{class:"tag",style:"background:var(--badp);color:var(--bad)"},["CUÁNDO NO"]),h("ul",{},p.cuandoNo.map(function(c){return h("li",{html:md(c)})}))])]));
+ var t=h("table",{class:"cmp"});t.appendChild(h("tr",{},[h("th",{},["Participante"]),h("th",{},["En el ejemplo"]),h("th",{},["Hace"])]));p.participantes.forEach(function(x){t.appendChild(h("tr",{},[h("td",{},[h("b",{},[x.rol])]),h("td",{html:"<code>"+esc(x.clase)+"</code>"}),h("td",{html:md(x.desc)})]))});
+ app.appendChild(h("div",{class:"card"},[h("h2",{},["Participantes"]),h("div",{style:"overflow-x:auto"},[t])]))}
+
+// --- UML en SVG
+var NS="http://www.w3.org/2000/svg";
+function sv(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e}
+function medidas(c){var LH=18,hh=34+(c.tipo!=="class"?14:0),ha=Math.max(c.atribs.length,0)*LH+(c.atribs.length?10:0),hm=c.metodos.length*LH+(c.metodos.length?10:0);if(!c.atribs.length&&c.metodos.length)ha=8;return{hh:hh,ha:ha,hm:hm,h:hh+ha+hm}}
+function dibujarUML(p){var svg=sv("svg",{class:"uml",viewBox:"0 0 900 560"});var cajas={};
+ var defs=sv("defs");defs.innerHTML='<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="var(--card)" stroke="#8a8a9a" stroke-width="1.2"/></marker><marker id="fle" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#8a8a9a" stroke-width="1.5"/></marker><marker id="flem" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="var(--acc)" stroke-width="2"/></marker>';svg.appendChild(defs);
+ p.uml.clases.forEach(function(c){var m=medidas(c);cajas[c.id]={x:c.x,y:c.y,w:c.w,h:m.h}});
+ p.uml.rel.forEach(function(r){var a=cajas[r.de],b=cajas[r.a];var pts=anclas(a,b);var l=sv("path",{class:"rel"+(r.tipo==="implementa"||r.tipo==="dep"?" dash":""),d:"M"+pts[0]+","+pts[1]+" L"+pts[2]+","+pts[3],"marker-end":r.tipo==="herencia"||r.tipo==="implementa"?"url(#tri)":"url(#fle)"});svg.appendChild(l);
+   if(r.etiqueta)svg.appendChild(sv("text",{class:"lbl",x:(pts[0]+pts[2])/2+6,y:(pts[1]+pts[3])/2-6},r.etiqueta))});
+ p.uml.clases.forEach(function(c){var m=medidas(c),g=sv("g",{"data-id":c.id});g.appendChild(sv("rect",{class:"box",x:c.x,y:c.y,width:c.w,height:m.h,rx:4}));g.appendChild(sv("rect",{class:"head",x:c.x,y:c.y,width:c.w,height:m.hh,rx:4}));
+   var ty=c.y+20;if(c.tipo!=="class"){g.appendChild(sv("text",{class:"est",x:c.x+c.w/2,y:c.y+14,"text-anchor":"middle"},c.tipo==="interface"?"«interface»":"{abstract}"));ty=c.y+30}
+   var nom=sv("text",{class:"nom",x:c.x+c.w/2,y:ty,"text-anchor":"middle"},c.nombre);if(c.tipo==="abstract")nom.setAttribute("font-style","italic");g.appendChild(nom);
+   var y=c.y+m.hh;if(c.atribs.length||c.metodos.length){g.appendChild(sv("line",{class:"rel",x1:c.x,y1:y,x2:c.x+c.w,y2:y}));c.atribs.forEach(function(a,i){g.appendChild(sv("text",{x:c.x+8,y:y+18+i*18},a))});y+=m.ha}
+   if(c.metodos.length){g.appendChild(sv("line",{class:"rel",x1:c.x,y1:y,x2:c.x+c.w,y2:y}));c.metodos.forEach(function(a,i){g.appendChild(sv("text",{x:c.x+8,y:y+18+i*18},a))})}
+   var tt=sv("title");var part=p.participantes.filter(function(q){return q.clase.indexOf(c.nombre)>=0})[0];tt.textContent=part?part.rol+": "+part.desc:c.nombre;g.appendChild(tt);svg.appendChild(g)});
+ svg._cajas=cajas;return svg}
+function anclas(a,b){var ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
+ if(Math.abs(ay-by)>Math.abs(ax-bx)){return ay<by?[ax,a.y+a.h,bx,b.y]:[ax,a.y,bx,b.y+b.h]}return ax<bx?[a.x+a.w,ay,b.x,by]:[a.x,ay,b.x+b.w,by]}
+function exDiagrama(app,p){app.appendChild(h("div",{class:"card"},[h("p",{class:"mut"},["Pasa el ratón (o mantén pulsado) sobre una clase para ver su papel. Línea continua con triángulo: herencia; discontinua con triángulo: implementa; discontinua con flecha: dependencia («usa», «crea»)."]),dibujarUML(p)]))}
+function exAnimacion(app,p){var k=0,timer=null,svg=dibujarUML(p),nota=h("div",{class:"card",style:"min-height:70px"}),cons=h("div",{class:"term"}),codigo=h("div"),salidas=[];
+ var ctrl=h("div",{class:"fila"});var bPrev=h("button",{class:"btn sec mini",on:{click:function(){para();k=Math.max(0,k-1);mostrar()}}},["◀ Atrás"]),bNext=h("button",{class:"btn mini",on:{click:function(){para();k=Math.min(p.anim.length-1,k+1);mostrar()}}},["Siguiente ▶"]),bPlay=h("button",{class:"btn sec mini",on:{click:function(){if(timer){para();return}bPlay.textContent="⏸ Pausa";timer=setInterval(function(){if(k>=p.anim.length-1){para();return}k++;mostrar()},2600)}}},["▶ Reproducir"]),bIni=h("button",{class:"btn sec mini",on:{click:function(){para();k=0;mostrar()}}},["⟲"]);
+ function para(){if(timer){clearInterval(timer);timer=null}bPlay.textContent="▶ Reproducir"}
+ var barra=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);ctrl.appendChild(bIni);ctrl.appendChild(bPrev);ctrl.appendChild(bPlay);ctrl.appendChild(bNext);
+ app.appendChild(h("div",{class:"card"},[h("p",{class:"mut"},["Qué llama a qué, paso a paso. La consola de la derecha muestra la salida real del programa."]),ctrl,barra,svg]));
+ app.appendChild(h("div",{class:"grid2"},[nota,h("div",{class:"card"},[h("h3",{},["Consola"]),cons])]));app.appendChild(h("div",{class:"card"},[h("h3",{},["Código (línea resaltada)"]),codigo]));
+ var src=JAVA[p.java];
+ function mostrar(){var f=p.anim[k];barra.firstChild.style.width=Math.round(100*(k+1)/p.anim.length)+"%";
+   svg.querySelectorAll("g[data-id]").forEach(function(g){g.classList.toggle("hi",f.resalta.indexOf(g.getAttribute("data-id"))>=0)});
+   svg.querySelectorAll(".msg,.msgl").forEach(function(e){e.remove()});
+   if(f.msg){var a=svg._cajas[f.msg.de],b=svg._cajas[f.msg.a];var pts=anclas(a,b);var mx=(pts[0]+pts[2])/2,my=(pts[1]+pts[3])/2,dx=pts[2]-pts[0],dy=pts[3]-pts[1],L=Math.sqrt(dx*dx+dy*dy)||1,ox=-dy/L*40,oy=dx/L*40;
+     svg.appendChild(sv("path",{class:"msg",d:"M"+pts[0]+","+pts[1]+" Q"+(mx+ox)+","+(my+oy)+" "+pts[2]+","+pts[3],"marker-end":"url(#flem)"}));svg.appendChild(sv("text",{class:"msgl",x:mx+ox*1.3,y:my+oy*1.3,"text-anchor":"middle"},f.msg.texto))}
+   nota.innerHTML="";nota.appendChild(h("span",{class:"tag"},["PASO "+(k+1)+" DE "+p.anim.length]));nota.appendChild(h("p",{html:md(f.nota)}));
+   salidas=p.anim.slice(0,k+1).filter(function(x){return x.out}).map(function(x){return x.out});cons.innerHTML="";cons.appendChild(h("small",{},["salida real"]));cons.appendChild(document.createTextNode(salidas.join("\n")||"(todavía nada)"));
+   if(f.linea){var lineas=src.split("\n"),idx=-1;for(var i=0;i<lineas.length;i++)if(lineas[i].indexOf(f.linea)>=0){idx=i;break}var desde=Math.max(0,idx-6),hasta=Math.min(lineas.length,idx+7);codigo.innerHTML=fmtCode(lineas.slice(desde,hasta).join("\n"),{num:false});var ln=codigo.querySelectorAll(".ln");if(idx>=0&&ln[idx-desde])ln[idx-desde].classList.add("sel")}
+   if(k===p.anim.length-1){if(!est.anim[p.id]){est.anim[p.id]=1;save()}if(PATRONES_DATOS.every(function(q){return est.anim[q.id]}))logro("animacion5")}}
+ mostrar()}
+function exCodigo(app,p){app.appendChild(h("div",{class:"card"},[h("h2",{},[p.java]),h("p",{class:"mut"},["El fichero completo, tal cual está en herramientas/java. Compila con `javac "+p.java+" && java "+p.java.replace(".java","")+"`."]),h("div",{html:fmtCode(JAVA[p.java],{num:true})})]));
+ app.appendChild(h("div",{class:"card"},[h("h3",{},["Salida real del programa"]),h("div",{class:"term"},[SALIDAS[p.salida].join("\n")])]))}
+function exMundo(app,p){app.appendChild(h("div",{class:"card"},[h("h2",{},["En el mundo real"]),h("ul",{},p.mundo.map(function(m){return h("li",{html:md("**"+m.que+"**: "+m.texto)})}))]));
+ app.appendChild(h("div",{class:"card"},[h("h2",{},["Trampas y errores típicos"]),h("div",{class:"grid3"},p.trampas.map(function(t){return h("div",{class:"card",style:"margin:0;background:var(--badp)"},[h("b",{},[t.t]),h("p",{html:md(t.d),style:"font-size:14px"})])}))]));
+ app.appendChild(h("div",{class:"card"},[h("h2",{},["Relacionados"]),h("ul",{},p.relacionados.map(function(r){return h("li",{html:md(r)})}))]))}
+
+// ------------------------------------------------------------ decisor
+function decisor(app){var camino=[];function paso(id){app.innerHTML="";if(id.charAt(0)==="="){var r=id.slice(1),p=patron(r);var fin=DECISOR_FIN[r];
+     if(r==="ninguno"){logro("decisor")}
+     app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["RESULTADO"]),h("h1",{},[p?p.icono+" "+p.nombre:fin.titulo]),h("p",{html:md(p?p.intencion:fin.texto)}),p?h("p",{html:md("Pregunta que responde: **"+p.pregunta+"**. Frase: «"+p.frase+"».")}):null,
+       h("div",{class:"fila"},[p?h("a",{class:"btn",href:"#explorar/"+p.id},["Ver "+p.nombre]):null,h("button",{class:"btn sec",on:{click:function(){camino=[];paso("inicio")}}},["Otra vez"])])]));
+     app.appendChild(h("div",{class:"card"},[h("h3",{},["Tu camino"]),h("ol",{},camino.map(function(c){return h("li",{html:md(c)})}))]));return}
+   var n=DECISOR[id];app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["PREGUNTA "+(camino.length+1)]),h("h2",{html:md(n.q)}),h("div",{class:"ops"},n.ops.map(function(o){return h("button",{class:"op",html:md(o.t),on:{click:function(){camino.push(o.t);paso(o.a)}}})}))]));
+   app.appendChild(h("div",{class:"card"},[h("p",{class:"mut"},["Antes de aplicar un patrón, la pregunta correcta es: ¿qué va a cambiar en este código y qué quiero aislar de ese cambio? Si nada va a cambiar, no hace falta patrón."])]))}
+ paso("inicio")}
+
+// ------------------------------------------------------------ dojo
+function dojo(app){var modo=params.a||"todo";var pool=todosEjercicios(function(m,ej){if(modo==="todo"||modo==="reto")return true;if(modo.charAt(0)==="m")return String(m.num)===modo.slice(1);return true});
+ var filtros=h("div",{class:"tabs"});[["todo","Todas las misiones"]].concat(MISIONES.map(function(m){return ["m"+m.num,"M"+m.num+" · "+m.titulo.split(":")[0]]})).forEach(function(t){filtros.appendChild(h("button",{class:modo===t[0]?"cur":"",on:{click:function(){ir("dojo/"+t[0])}}},[t[1]]))});
+ var cab=h("div",{class:"card"},[h("h1",{},["Dojo"]),h("p",{class:"mut"},[pool.length+" retos disponibles · hechos en total: "+est.dojo.n+" · aciertos: "+est.dojo.ok]),filtros]);app.appendChild(cab);
+ var zona=h("div");app.appendChild(zona);var usados=[];
+ function otro(){zona.innerHTML="";if(!pool.length)return;var cand=pool.filter(function(x){return usados.indexOf(x)<0});if(!cand.length){usados=[];cand=pool}var x=cand[Math.floor(Math.random()*cand.length)];usados.push(x);
+   zona.appendChild(h("p",{class:"mut"},["Misión "+x.m.num+" · "+x.m.titulo]));var before=est.pts;
+   ejercicio(x.ej,zona,function(ok){est.dojo.n++;var sub="p"+x.m.num;est.dojo[sub]=est.dojo[sub]||{n:0,ok:0};est.dojo[sub].n++;if(est.pts>before){est.dojo.ok++;est.dojo[sub].ok++}save();logro("primera");comprobarMaestro()},function(){if(modo==="reto"){ir("mapa");return}otro()})}
+ otro()}
+
+// ------------------------------------------------------------ baraja (Leitner)
+function tarjetasDe(pid){var p=patron(pid),out=[];if(!p)return out;
+ out.push({id:pid+"_frase",q:"«"+p.frase+"»: ¿qué patrón?",a:p.nombre});out.push({id:pid+"_int",q:p.intencion,a:p.nombre});out.push({id:pid+"_preg",q:"Patrón que responde a: "+p.pregunta,a:p.nombre});
+ p.participantes.forEach(function(x,i){out.push({id:pid+"_part"+i,q:"En "+p.nombre+", el participante **"+x.rol+"** es...",a:x.clase})});
+ p.trampas.forEach(function(t,i){out.push({id:pid+"_tr"+i,q:p.nombre+" · trampa: «"+t.t+"». ¿En qué consiste?",a:t.d})});
+ p.mundo.slice(0,2).forEach(function(m,i){out.push({id:pid+"_mu"+i,q:m.que+" es un ejemplo de...",a:p.nombre+": "+m.texto})});
+ var mis=MISIONES.filter(function(m){return m.num===p.mision})[0];if(mis)mis.duelo.slice(0,8).forEach(function(d,i){out.push({id:pid+"_du"+i,q:d.q,a:d.ops[d.ok]})});return out}
+function todasTarjetas(){var out=[];PATRONES_DATOS.forEach(function(p){out=out.concat(tarjetasDe(p.id))});return out}
+function baraja(app){var todas=todasTarjetas();est.sesion=(est.sesion||0);var ses=est.sesion;
+ var debidas=todas.filter(function(c){var s=est.baraja[c.id];if(!s)return true;return ses>=s.due});
+ var cajas=h("div",{class:"fila"});function pintarCajas(){var c1=0,c2=0,c3=0;todas.forEach(function(c){var s=est.baraja[c.id];if(!s||s.caja<=1)c1++;else if(s.caja===2)c2++;else c3++});cajas.innerHTML="";cajas.appendChild(h("span",{class:"tag"},["CAJA 1: "+c1]));cajas.appendChild(h("span",{class:"tag"},["CAJA 2: "+c2]));cajas.appendChild(h("span",{class:"tag",style:"background:var(--okp);color:var(--ok)"},["CAJA 3: "+c3]));cajas.appendChild(h("span",{class:"mut"},["sesión "+(ses+1)+" · "+debidas.length+" tarjetas hoy"]))}
+ app.appendChild(h("div",{class:"card"},[h("h1",{},["Baraja"]),h("p",{html:md("Repetición espaciada (cajas de Leitner): lo que fallas vuelve en la siguiente sesión; lo que sabes, cada vez más tarde. **Toca la tarjeta** para ver la respuesta y di la verdad.")}),cajas]));
+ var zona=h("div");app.appendChild(zona);var cola=shuffle(debidas),k=0;
+ function sig(){pintarCajas();zona.innerHTML="";if(k>=cola.length){est.sesion=ses+1;save();zona.appendChild(h("div",{class:"card"},[h("h2",{},[cola.length?"Sesión terminada":"Nada pendiente hoy"]),h("p",{},[cola.length?"Vuelve mañana (o pulsa para empezar la sesión siguiente ahora).":"Todas las tarjetas están programadas más adelante."]),h("button",{class:"btn",on:{click:function(){ruta()}}},["Siguiente sesión"])]));return}
+   var c=cola[k],volteada=false;var card=h("div",{class:"card tarjeta"});card.appendChild(h("div",{html:md(c.q)}));var resp=h("div",{class:"resp hidden",html:md(c.a)});card.appendChild(resp);card.appendChild(h("p",{class:"mut"},["toca para voltear"]));
+   var botones=h("div",{class:"fila hidden"},[h("button",{class:"btn sec",on:{click:function(){marcar(false)}}},["No lo sabía"]),h("button",{class:"btn",on:{click:function(){marcar(true)}}},["Lo sabía"])]);
+   card.addEventListener("click",function(){if(volteada)return;volteada=true;resp.classList.remove("hidden");botones.classList.remove("hidden")});
+   zona.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/cola.length)+"%"})]));zona.appendChild(card);zona.appendChild(botones);
+   function marcar(bien){var s=est.baraja[c.id]||{caja:1,due:0};if(bien){s.caja=Math.min(3,s.caja+1);est.pts+=2}else{s.caja=1}s.due=ses+(s.caja===1?1:(s.caja===2?2:4));est.baraja[c.id]=s;save();hdr();
+     if(Object.keys(est.baraja).filter(function(x){return est.baraja[x].caja>=3}).length>=20)logro("baraja20");comprobarMaestro();k++;sig()}}
+ sig()}
+
+// ------------------------------------------------------------ sala de escape
+function escape(app){var ESC=window._esc||(window._esc={abiertos:{},inicio:0,fin:0});
+ function fmt(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+ var cab=h("div",{class:"card"},[h("h1",{},["Sala de escape: la fábrica cerrada"]),h("p",{html:md("Cinco candados, uno por patrón. Cada candado son **tres retos seguidos**; al abrirlo aparece una cifra. Con las cinco cifras se abre la puerta. El reloj corre desde que abres el primer candado.")}),
+   h("p",{class:"mut"},["Mejor tiempo: "+(est.escape.mejor?fmt(est.escape.mejor):"—")+" · escapes: "+est.escape.veces])]);app.appendChild(cab);
+ var reloj=h("div",{class:"timer"},["0:00"]);cab.appendChild(reloj);var tick=setInterval(function(){if(vista!=="escape"){clearInterval(tick);return}if(ESC.inicio&&!ESC.fin)reloj.textContent=fmt(Date.now()-ESC.inicio)},500);
+ var lista=h("div");app.appendChild(lista);var zona=h("div");app.appendChild(zona);
+ function pintar(){lista.innerHTML="";PATRONES_DATOS.forEach(function(p){var ab=ESC.abiertos[p.id];lista.appendChild(h("div",{class:"card candado"+(ab?" ok":""),on:{click:function(){if(!ab)candado(p)}}},[h("div",{class:"ic"},[ab?"🔓":"🔒"]),h("div",{style:"flex:1"},[h("b",{},[p.nombre]),h("span",{class:"mut"},[ab?"Cifra: "+ab:"Tres retos de la misión "+p.mision])]),h("span",{},[ab?"✓":"›"])]))});
+   var n=Object.keys(ESC.abiertos).length;if(n===5&&!ESC.fin){ESC.fin=Date.now();var t=ESC.fin-ESC.inicio;est.escape.veces++;if(!est.escape.mejor||t<est.escape.mejor)est.escape.mejor=t;est.pts+=50;save();hdr();logro("escape");if(t<5*60*1000)logro("escape5");comprobarMaestro()}
+   if(ESC.fin){var codigo=PATRONES_DATOS.map(function(p){return ESC.abiertos[p.id]}).join("");lista.appendChild(h("div",{class:"card",style:"background:var(--okp)"},[h("div",{class:"big"},["🚪 "+codigo]),h("h2",{style:"text-align:center"},["Has escapado en "+fmt(ESC.fin-ESC.inicio)]),h("p",{style:"text-align:center"},["+50 puntos. Cada cifra era el número de misión del patrón."]),h("button",{class:"btn full",on:{click:function(){window._esc=null;ruta()}}},["Jugar otra vez"])]))}}
+ function candado(p){if(!ESC.inicio)ESC.inicio=Date.now();var mis=MISIONES.filter(function(m){return m.num===p.mision})[0];var pool=[];mis.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e){if(["quiz","patron","caza","hueco","empareja"].indexOf(e.t)>=0)pool.push(e)})});
+   var retos=shuffle(pool).slice(0,3),k=0;zona.innerHTML="";window.scrollTo(0,0);
+   function sig(){zona.innerHTML="";if(k>=3){ESC.abiertos[p.id]=String(p.mision);zona.innerHTML="";pintar();window.scrollTo(0,0);return}
+     zona.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["CANDADO "+p.nombre.toUpperCase()+" · RETO "+(k+1)+" DE 3"]),h("p",{class:"mut"},["Fallar no bloquea, pero cuesta tiempo."])]));
+     ejercicio(retos[k],zona,function(){},function(){k++;sig()})}
+   sig()}
+ pintar()}
+
+// ------------------------------------------------------------ logros
+function logros(app){app.appendChild(h("div",{class:"card"},[h("h1",{},["Logros"]),h("p",{class:"mut"},[Object.keys(est.logros).length+" de "+LOGROS.length])]));
+ LOGROS.forEach(function(l){var on=!!est.logros[l.id];app.appendChild(h("div",{class:"logro"+(on?"":" off")},[h("span",{class:"ic"},[on?l.icono:"🔒"]),h("div",{},[h("b",{},[l.t]),h("div",{style:"font-size:13px"},[l.d])])]))});
+ app.appendChild(h("button",{class:"btn sec full",on:{click:function(){if(confirm("¿Borrar todo el progreso del Maestro de patrones?")){localStorage.removeItem(KEY);location.reload()}}}},["Reiniciar progreso"]))}
+
+ruta();
+})();
+</script>
+</body>
+</html>
