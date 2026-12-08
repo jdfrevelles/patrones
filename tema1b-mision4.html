@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b21b6">
+<title>Tema 1b · Misión 4 · Decorator: la pizza con toppings</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#e2e0ea;--code:#17162a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#2e2d3d;--code:#0b0b14}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#3b2a6e;border-left-color:#a78bfa}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #a78bfa;border-radius:6px;padding:0 6px;color:#a78bfa;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#3b2a6e}pre .slot.cur{background:#4c3a8a}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>// Tema 1b · Misión 4 · Decorator: la pizza con toppings (diap. 40-56)
+var MISION = {
+  tema: "1b", num: 4, titulo: "Decorator: la pizza con toppings",
+  intro: "Café, café con leche, café con leche y caramelo, café con caramelo... Con herencia, cada combinación es una subclase. Decorator **envuelve** el objeto con capas que tienen **la misma interfaz** y añaden algo antes o después de delegar: la pizza con toppings (diap. 89) o el jersey y el chubasquero (diap. 42).",
+  patrones: ["Adapter", "Bridge", "Composite", "Decorator", "Facade", "Proxy", "Flyweight", "Ninguno: composición directa"],
+  niveles: [
+    { id: "n1", titulo: "El problema: explosión combinatoria", icono: "🧅", ejercicios: [
+      { t: "quiz", q: "Propósito del Decorator (diap. 40):", ops: ["Asignar responsabilidades adicionales a un objeto dinámicamente; una alternativa flexible a la herencia para extender la funcionalidad", "Convertir la interfaz de una clase en otra", "Proporcionar una interfaz unificada a un subsistema"], ok: 0, exp: "Dos palabras clave: **dinámicamente** (en ejecución, objeto a objeto, no clase a clase) y **alternativa a la herencia** (diap. 40: \"cuando la extensión mediante la herencia no es viable\")." },
+      { t: "quiz", q: "Diapositiva 41: Notifier con SMS, Facebook y Slack. Con herencia, ¿cuántas subclases hacen falta para cubrir todas las combinaciones de los 3 canales?", ops: ["7 (2³ − 1); con Decorator bastan 3 decoradores que se apilan", "3", "9"], ok: 0, exp: "SMS, Facebook, Slack, SMS+Facebook, SMS+Slack, Facebook+Slack, los tres: 7 clases, y con un cuarto canal serían 15. Con Decorator: `new Slack(new SMS(notifier))` en ejecución, sin clase nueva (diap. 51, pros)." },
+      { t: "quiz", q: "Analogía de la diap. 42: frío → jersey → chubasquero bajo la lluvia. ¿Qué ilustra?", ops: ["Las capas se añaden en ejecución, cada una envuelve lo anterior sin cambiarlo, y se pueden quitar", "Que hay que crear una persona nueva por cada prenda", "Que el jersey sustituye a la persona"], ok: 0, exp: "Tú sigues siendo tú (misma interfaz: andas, hablas); la ropa añade abrigo o impermeabilidad. Diap. 40: \"responsabilidades que pueden ser retiradas\"." },
+      { t: "caza", q: "Sin Decorator, el café del profesor acaba así. Cada ingrediente nuevo obliga a tocar `Cafe`. ¿Qué línea es el origen del problema?", tag: "CAZA EL SMELL", code: "class Cafe {\n    private boolean conLeche, conCaramelo, conNata;\n    double costo() {\n        double c = 1.0;\n        if (conLeche) c += 0.5;\n        if (conCaramelo) c += 2;\n        if (conNata) c += 1;\n        return c;\n    }\n}", malas: [1], pista: "¿Dónde vive la lista de ingredientes posibles?", exp: "Los **flags** meten todos los ingredientes dentro de `Cafe`: el chocolate de mañana es un campo más, un `if` más y una clase recompilada. Con Decorator cada ingrediente es su propia clase y `Cafe` no cambia nunca (principio abierto/cerrado; diap. 51: \"responsabilidad única\")." },
+      { t: "quiz", q: "`IBebida cafe = new Cafe(); cafe = new Leche(cafe); mostrar(cafe);` ¿Qué imprime la primera línea de `mostrar`?", ops: ["Café Leche", "Leche Café", "Café"], ok: 0, mono: true, ref: "b4_decorator", linea: 2, exp: "`Leche.obtenerDescripcion()` devuelve `bebida.obtenerDescripcion() + \" Leche\"`: primero delega (Café) y luego añade. Salida real de B4_Decorator.java, igual que en la diap. 47." },
+      { t: "quiz", q: "Después, `cafe = new Caramelo(cafe); mostrar(cafe);` ¿Qué imprime la línea del costo?", ops: ["Costo: 3.5", "Costo: 2.5", "Costo: 3.0"], ok: 0, mono: true, ref: "b4_decorator", linea: 5, exp: "`Caramelo(Leche(Cafe))`: 1.0 + 0.5 + 2 = 3.5. Cada capa suma lo suyo a lo que devuelve la de dentro (diap. 49)." },
+      { t: "ordena", q: "Ordena las líneas para obtener \"Café Leche Caramelo\" (diap. 49).", lineas: ["IBebida cafe = new Cafe();", "cafe = new Leche(cafe);", "cafe = new Caramelo(cafe);", "System.out.println(cafe.obtenerDescripcion());"], extra: ["cafe = new Caramelo();"], pista: "Un decorador siempre recibe algo que envolver.", exp: "Primero el componente concreto, luego las capas en el orden en que deben aparecer. `new Caramelo()` sin bebida ni siquiera compila: **un decorador nunca está solo**." }
+    ]},
+    { id: "n2", titulo: "Anatomía: envolver y delegar", icono: "🎁", ejercicios: [
+      { t: "empareja", q: "Une cada participante (diap. 43 y 52) con su clase en el ejemplo del café (diap. 45-48).", pares: [["Component", "`IBebida`: obtenerDescripcion, obtenerCosto"], ["ConcreteComponent", "`Cafe`: la bebida básica"], ["Decorator (base)", "`DecoradorBebida`: tiene una `IBebida` y delega todo"], ["ConcreteDecorator", "`Leche`, `Caramelo`: añaden antes o después de delegar"]], exp: "Diap. 43, punto 3: la decoradora base \"tiene un campo para referenciar un objeto envuelto\" cuyo tipo es **la interfaz**, para que pueda contener tanto un `Cafe` como otro decorador." },
+      { t: "hueco", q: "Completa el decorador base y un decorador concreto.", code: "abstract class DecoradorBebida implements ___ {\n    protected final IBebida bebida;\n    DecoradorBebida(IBebida b) { this.bebida = b; }\n    public double obtenerCosto() { return ___.obtenerCosto(); }\n}\nclass Leche extends ___ {\n    Leche(IBebida b) { super(b); }\n    public double obtenerCosto() { return bebida.obtenerCosto() + ___; }\n}", huecos: ["IBebida", "bebida", "DecoradorBebida", "0.5"], chips: ["Cafe", "this", "2"], exp: "El decorador base **implementa** `IBebida` (para sustituir a la bebida) y **tiene** una `IBebida` (para delegar). `Leche` solo sobrescribe lo que cambia: delega y suma 0.5 (diap. 46)." },
+      { t: "quiz", q: "¿Por qué `DecoradorBebida` implementa `IBebida` **y además** tiene una `IBebida` (diap. 43, punto 3)?", ops: ["Implementa para que el cliente lo acepte donde espera una bebida; tiene para delegar en lo envuelto. Así un decorador puede envolver a otro decorador", "Por costumbre; con una de las dos bastaría", "Para evitar el `null`"], ok: 0, exp: "\"Es un\" y \"tiene un\" a la vez: esa doble relación es la firma del Decorator. Si solo tuviera, no podría sustituir al café; si solo implementara, no podría apilarse." },
+      { t: "caza", q: "Este decorador rompe la pila: la descripción sale \"Leche\" en vez de \"Café Leche\". ¿Qué línea?", code: "class Leche extends DecoradorBebida {\n    Leche(IBebida b) { super(b); }\n    public String obtenerDescripcion() { return \"Leche\"; }\n    public double obtenerCosto() { return bebida.obtenerCosto() + 0.5; }\n}", malas: [2], pista: "Un decorador añade; no sustituye.", exp: "`obtenerDescripcion()` no delega en `bebida`: olvida todo lo que hay debajo. Diap. 43, punto 4: los decoradores concretos \"ejecutan su comportamiento, ya sea antes o después de invocar al método padre\". Siempre delegar." },
+      { t: "clasifica", q: "¿Decorator, Composite o Adapter?", cajas: ["Decorator", "Composite", "Adapter"], items: [["Envuelve UN objeto y añade algo antes o después de delegar", 0], ["Contiene MUCHOS hijos y los recorre o suma", 1], ["Envuelve un objeto y le cambia la interfaz", 2], ["`Caramelo(Leche(Cafe))`", 0], ["`Placa` con una lista de `IComponente`", 1], ["`InputStreamReader(InputStream)`: bytes → caracteres", 2], ["`BufferedInputStream(InputStream)`: mismo `read()`, pero con búfer", 0], ["Un grupo de figuras que contiene otros grupos", 1]], exp: "Los tres **envuelven o contienen**. La diferencia está en la cantidad (uno frente a muchos) y en la interfaz (misma frente a distinta). Diap. 53: adaptador = interfaz nueva; decorador = misma interfaz, más responsabilidades." },
+      { t: "quiz", q: "`Caramelo(Leche(Cafe))` frente a `Leche(Caramelo(Cafe))`: ¿mismo costo? ¿misma descripción?", ops: ["Mismo costo (3.5), distinta descripción (\"Café Leche Caramelo\" frente a \"Café Caramelo Leche\"): el orden de la pila importa", "Todo igual", "Distinto costo, misma descripción"], ok: 0, exp: "La suma es conmutativa; la concatenación no. Es el **contra** de la diap. 51: \"es difícil implementar un decorador de tal forma que su comportamiento no dependa del orden en la pila\". Y también \"resulta difícil eliminar un decorador específico\": hay que reconstruir la pila." }
+    ]},
+    { id: "n3", titulo: "Parecidos y mundo real", icono: "🌍", ejercicios: [
+      { t: "quiz", q: "Decorator frente a Adapter (diap. 53): ¿en qué se diferencian?", ops: ["El adaptador proporciona una interfaz nueva; el decorador tiene la misma interfaz y cambia las responsabilidades", "El decorador usa herencia y el adaptador composición", "Son el mismo patrón"], ok: 0, exp: "Si el cliente sigue viendo `IBebida`, es un decorador. Si ahora ve `Guitarra` donde antes había `GuitarraAcustica`, es un adaptador (misión 1)." },
+      { t: "quiz", q: "Decorator frente a Proxy (diap. 74): implementación parecida, ¿distinto propósito?", ops: ["El decorador añade una o más funcionalidades; el proxy controla el acceso al objeto (permisos, carga perezosa, red)", "El proxy cambia la interfaz", "El decorador controla el acceso"], ok: 0, exp: "Ambos tienen la misma interfaz que el envuelto y delegan. Pregunta la **intención**: ¿quiero **más** (Decorator) o quiero **decidir si/cuándo** se accede (Proxy, misión 6)? Pista práctica: el proxy suele crear o gestionar él mismo el objeto real; el decorador lo recibe de fuera." },
+      { t: "patron", q: "Escenario (diap. 50 y tabla 89): a una ventana de texto hay que poder añadirle barra de scroll, borde, o ambas, en cualquier orden, sin crear `TextViewConScrollYBorde`.", ok: "Decorator", exp: "`BorderDecorator(ScrollDecorator(TextView))`: el ejemplo GoF de la diap. 50 y el \"ejemplo informático\" de la tabla. Misma interfaz `VisualComponent`, capas combinables." },
+      { t: "patron", q: "Escenario (diap. 56): un coche básico (`FiatUno`, `FordFiesta`) al que se le añaden aire acondicionado, reproductor de CD, MP3 o gasoil en cualquier combinación; el precio se va sumando.", ok: "Decorator", exp: "`Vendible` es el Component, `Auto` el ConcreteComponent, `AutoDecorator` la base y `AireAcondicionado`, `CdPlayer`... los concretos. Mismo esqueleto que el café." },
+      { t: "patron", q: "Escenario: el café siempre lleva leche, nunca se vende solo y no habrá más ingredientes. Un compañero propone Decorator \"porque es lo que hace el profesor\".", ok: "Ninguno: composición directa", exp: "Sin combinaciones ni capas dinámicas no hay nada que decorar: una clase `CafeConLeche` (o un campo `leche` en `Cafe`) es más simple. Diap. 51, contra: \"puede complicar el código\"." },
+      { t: "patron", q: "Escenario: una bandeja contiene bebidas y otras bandejas; su precio es la suma de todo lo que lleva, a cualquier profundidad.", ok: "Composite", exp: "Muchos hijos y recursión: Composite (misión 3), no Decorator. Diap. 53: \"decorador no está pensado para la agregación de objetos\"." },
+      { t: "quiz", q: "`new BufferedReader(new InputStreamReader(System.in))`. ¿Qué dos patrones hay aquí?", ops: ["`InputStreamReader` es Adapter (bytes → caracteres); `BufferedReader` es Decorator (misma interfaz `Reader`, añade búfer y `readLine`)", "Los dos son Decorator", "Los dos son Adapter"], ok: 0, exp: "`java.io` es el ejemplo clásico: `BufferedInputStream`, `DataInputStream`, `GZIPInputStream` decoran un `InputStream`; `InputStreamReader` lo **adapta** a `Reader`. Una pila de decoradores sobre un adaptador." }
+    ]}
+  ],
+  duelo: [
+    { q: "Decorator añade responsabilidades…", ops: ["Dinámicamente, objeto a objeto", "En tiempo de compilación", "Solo a clases finales"], ok: 0 },
+    { q: "Decorator es alternativa a…", ops: ["La herencia", "La composición", "Las interfaces"], ok: 0 },
+    { q: "3 canales de Notifier por herencia:", ops: ["7 subclases", "3 subclases", "1 subclase"], ok: 0 },
+    { q: "`IBebida` es…", ops: ["Component", "ConcreteComponent", "Decorator"], ok: 0 },
+    { q: "`Cafe` es…", ops: ["ConcreteComponent", "Decorator", "ConcreteDecorator"], ok: 0 },
+    { q: "`DecoradorBebida` es…", ops: ["Decorator (base)", "Component", "Client"], ok: 0 },
+    { q: "`Leche` y `Caramelo` son…", ops: ["ConcreteDecorator", "ConcreteComponent", "Composite"], ok: 0 },
+    { q: "El decorador base implementa IBebida y…", ops: ["Tiene una IBebida", "Hereda de Cafe", "Es estática"], ok: 0 },
+    { q: "`Caramelo(Leche(Cafe))` cuesta…", ops: ["3.5", "2.5", "3.0"], ok: 0, mono: true },
+    { q: "Descripción de `Leche(Cafe)`:", ops: ["Café Leche", "Leche Café", "Leche"], ok: 0, mono: true },
+    { q: "Un decorador que no delega…", ops: ["Rompe la pila", "Es más rápido", "Es un Proxy"], ok: 0 },
+    { q: "El orden de la pila de decoradores…", ops: ["Puede cambiar el resultado", "Nunca importa", "Lo fija el compilador"], ok: 0 },
+    { q: "Flags booleanos por ingrediente en `Cafe`:", ops: ["Smell que resuelve Decorator", "Decorator correcto", "Es un Composite"], ok: 0 },
+    { q: "Decorator vs Adapter:", ops: ["Misma interfaz vs interfaz nueva", "Herencia vs composición", "Uno vs muchos hijos"], ok: 0 },
+    { q: "Decorator vs Composite:", ops: ["Un envuelto vs muchos hijos", "Interfaz nueva vs misma", "Estático vs dinámico"], ok: 0 },
+    { q: "Decorator vs Proxy:", ops: ["Añade vs controla el acceso", "Cambia vs mantiene interfaz", "Muchos vs uno"], ok: 0 },
+    { q: "Pizza con toppings:", ops: ["Decorator", "Composite", "Facade"], ok: 0 },
+    { q: "Scroll + borde sobre TextView:", ops: ["Decorator", "Adapter", "Bridge"], ok: 0 },
+    { q: "`BufferedReader` es…", ops: ["Decorator", "Adapter", "Proxy"], ok: 0 },
+    { q: "`InputStreamReader` es…", ops: ["Adapter", "Decorator", "Facade"], ok: 0 },
+    { q: "Café que siempre lleva leche y nada más:", ops: ["Ningún patrón", "Decorator", "Flyweight"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="pat_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var PATRONES=["Singleton","Factory Method","Abstract Factory","Builder","Prototype","Ninguno: basta un new"];
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+var KW=/\b(abstract|class|interface|enum|extends|implements|public|private|protected|static|final|new|return|this|super|void|if|else|for|while|try|catch|throw|throws|import|package|synchronized|instanceof|null|true|false|int|long|boolean|double|String|List|ArrayList|Map|HashMap|Object|override)\b/g;
+function hlJava(l){var e=esc(l);var m=e.match(/^(.*?)(\/\/.*)$/);var cmt="";if(m){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ e=e.replace(/("[^"]*")/g,'\u0001$1\u0002');e=e.replace(KW,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g,'<span class="t">$1</span>');
+ e=e.replace(/\u0001(.*?)\u0002/g,function(_,s){return '<span class="s">'+s.replace(/<[^>]+>/g,"")+'</span>'});return e+cmt}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+hlJava(l)+'</span>\n'});return '<pre>'+out.replace(/\n$/,"")+'</pre>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||(typeof MISION!=="undefined"&&MISION&&MISION.patrones)||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+e+'</span>\n'});pre.innerHTML='<pre>'+html.replace(/\n$/,"")+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b21b6">
+<title>Tema 1b · Misión 2 · Bridge: el mando que vale para cualquier tele</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#e2e0ea;--code:#17162a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#2e2d3d;--code:#0b0b14}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#3b2a6e;border-left-color:#a78bfa}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #a78bfa;border-radius:6px;padding:0 6px;color:#a78bfa;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#3b2a6e}pre .slot.cur{background:#4c3a8a}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>// Tema 1b · Misión 2 · Bridge: el mando que vale para cualquier tele (diap. 11-24)
+var MISION = {
+  tema: "1b", num: 2, titulo: "Bridge: el mando que vale para cualquier tele",
+  intro: "Formas × colores, mandos × dispositivos, ventanas × sistemas gráficos: cuando algo varía en **dos dimensiones**, la herencia multiplica las clases. Bridge (alias **Handle/Body**) separa la **abstracción** de la **implementación** con una referencia, y cada jerarquía crece por su cuenta.",
+  patrones: ["Adapter", "Bridge", "Composite", "Decorator", "Facade", "Proxy", "Flyweight", "Ninguno: composición directa"],
+  niveles: [
+    { id: "n1", titulo: "El problema: explosión de clases", icono: "💥", ejercicios: [
+      { t: "quiz", q: "Propósito del Bridge (diap. 11):", ops: ["Desacoplar una abstracción de su implementación, de modo que ambas puedan variar de forma independiente", "Convertir la interfaz de una clase en la que espera el cliente", "Componer objetos en estructuras de árbol"], ok: 0, exp: "Dos jerarquías en vez de una: **qué** se hace (abstracción: Forma, Mando, Window) y **cómo** se hace (implementación: Color, Dispositivo, WindowImp). Entre ellas, una referencia: el puente." },
+      { t: "quiz", q: "Bridge también se conoce como... (diap. 11)", ops: ["Handle/Body (Manejador/Cuerpo)", "Wrapper (Envoltorio)", "Kit (Toolkit)"], ok: 0, exp: "El *handle* es lo que el cliente sujeta (el mando); el *body* es quien hace el trabajo (el dispositivo). Wrapper es Adapter; Kit es Abstract Factory (tema 1a)." },
+      { t: "quiz", q: "Diapositiva 12: Forma (círculo, cuadrado) × Color (rojo, azul). Con **3 formas y 4 colores**, ¿cuántas clases hacen falta por herencia? ¿Y con Bridge?", ops: ["12 por herencia (una por combinación); 7 con Bridge (3 + 4)", "7 y 7", "12 y 12"], ok: 0, exp: "Herencia: **multiplica** (3 × 4). Bridge: **suma** (3 + 4) porque la forma *contiene* un color. Y añadir un quinto color cuesta una clase, no tres." },
+      { t: "caza", q: "Este mando solo sirve para una tele; para la radio habría que copiar la clase entera. ¿Qué línea lo encadena?", tag: "CAZA EL SMELL", code: "class MandoAvanzado {\n    private final Tele tele = new Tele();\n    void togglePower() {\n        if (tele.estaEncendida()) tele.apagar(); else tele.encender();\n    }\n    void silenciar() { tele.setVolumen(0); }\n}", malas: [1], pista: "¿De qué tipo es el campo y quién lo crea?", exp: "El campo es del tipo **concreto** `Tele` y el propio mando lo crea con `new`. Bridge pide un campo de tipo **interfaz** (`Dispositivo`) recibido por el constructor: así el mismo mando sirve para tele, radio o proyector." },
+      { t: "quiz", q: "`Mando basico = new Mando(new Tele()); basico.togglePower();` imprime...", ops: ["Tele encendida", "Tele apagada", "Radio encendida"], ok: 0, mono: true, ref: "b2_bridge", linea: 0, exp: "La tele empieza apagada; `togglePower()` pregunta al dispositivo y lo enciende. El mando no sabe que es una tele: lo pregunta con `dispositivo.nombre()`. Salida real de B2_Bridge.java." },
+      { t: "quiz", q: "Y `basico.subirVolumen();` imprime...", ops: ["Tele volumen 20", "Tele volumen 10", "Tele volumen 30"], ok: 0, mono: true, ref: "b2_bridge", linea: 1, exp: "La tele arranca con volumen 10; el mando hace `setVolumen(getVolumen() + 10)`. La abstracción compone una operación de alto nivel (`subirVolumen`) con primitivas del implementor (`getVolumen`, `setVolumen`)." },
+      { t: "ordena", q: "Ordena los pasos para aplicar Bridge a los mandos y dispositivos.", texto: true, lineas: ["Separar lo que varía en dos dimensiones: qué hace el mando (abstracción) y sobre qué dispositivo (implementación)", "Definir la interfaz Implementor con las operaciones primitivas (encender, setVolumen...)", "Hacer que la abstracción TENGA una referencia al Implementor en vez de heredar de él", "Extender cada jerarquía por separado (MandoAvanzado, Radio) sin tocar la otra"], extra: ["Crear una subclase por cada combinación mando × dispositivo"], pista: "La subclase por combinación es justo la explosión que queremos evitar.", exp: "Primero se **reconocen** las dos dimensiones; luego se separan con una interfaz y una referencia. Diap. 11: \"tanto las abstracciones como sus implementaciones deben ser extensibles por medio de subclases\"." }
+    ]},
+    { id: "n2", titulo: "Anatomía del puente", icono: "🌉", ejercicios: [
+      { t: "empareja", q: "Une cada participante (diap. 19) con su clase en el ejemplo del mando (diap. 17).", pares: [["Abstraction", "`Mando`: tiene un `Dispositivo` y define togglePower, subirVolumen"], ["RefinedAbstraction", "`MandoAvanzado`: añade silenciar()"], ["Implementor", "`Dispositivo`: interfaz con encender, apagar, setVolumen"], ["ConcreteImplementor", "`Tele`, `Radio`"]], exp: "En el ejemplo GoF de la diap. 18-19: Window (Abstraction), IconWindow (RefinedAbstraction), WindowImp (Implementor), XWindowImp y PMWindowImp (ConcreteImplementor). Mismo esqueleto." },
+      { t: "hueco", q: "Completa el puente: el mando tiene un Dispositivo y el mando avanzado extiende al básico.", code: "class Mando {\n    protected final ___ dispositivo;\n    Mando(Dispositivo d) { dispositivo = d; }\n    void subirVolumen() {\n        dispositivo.___(dispositivo.getVolumen() + 10);\n    }\n}\nclass MandoAvanzado ___ Mando {\n    MandoAvanzado(Dispositivo d) { super(d); }\n    void silenciar() { dispositivo.setVolumen(0); }\n}", huecos: ["Dispositivo", "setVolumen", "extends"], chips: ["Tele", "implements", "encender"], exp: "El campo es del tipo **interfaz** (`Dispositivo`), nunca `Tele`. `MandoAvanzado` extiende la **abstracción** (no el dispositivo) y hereda el puente: `silenciar()` funciona con cualquier `Dispositivo`." },
+      { t: "quiz", q: "Diapositiva 19: \"la interfaz Implementor no tiene por qué corresponderse con la de Abstraction\". ¿Por qué `Dispositivo` tiene `setVolumen(int)` y `Mando` tiene `subirVolumen()`?", ops: ["El Implementor ofrece operaciones primitivas; la Abstraction define operaciones de más alto nivel basadas en ellas", "Es un error del ejemplo: deberían llamarse igual", "Porque Java no permite métodos con el mismo nombre en dos clases"], ok: 0, exp: "`subirVolumen()` = `getVolumen()` + `setVolumen()`. Lo mismo en la diap. 18: `Window.DrawRect()` se implementa con cuatro `imp->DevDrawLine()`. Las primitivas van abajo; la lógica, arriba." },
+      { t: "quiz", q: "`MandoAvanzado avanzado = new MandoAvanzado(new Radio()); avanzado.togglePower(); avanzado.silenciar();` ¿Qué imprime la **segunda** llamada?", ops: ["Radio en silencio", "Radio volumen 0", "Tele en silencio"], ok: 0, mono: true, ref: "b2_bridge", linea: 3, exp: "El mando avanzado, escrito sin saber nada de radios, funciona con la radio: 2 mandos × 2 dispositivos = 4 combinaciones con solo 4 clases." },
+      { t: "clasifica", q: "¿Pertenece a la jerarquía de la abstracción o a la de la implementación?", cajas: ["Abstracción (Mando, Window, Shape)", "Implementación (Dispositivo, WindowImp, DrawingAPI)"], items: [["`Window.DrawRect()`, que llama cuatro veces a `DevDrawLine` (diap. 18)", 0], ["`XWindowImp.DevDrawLine()`", 1], ["`IconWindow.DrawBorder()`", 0], ["`PMWindowImp`", 1], ["`MandoAvanzado.silenciar()`", 0], ["`Radio.encender()`", 1], ["`Shape.resizeByPercentage()` (diap. 21)", 0], ["`DrawingAPI2.drawCircle()` (diap. 21)", 1]], exp: "Truco: la implementación responde a \"**cómo** se hace en esta plataforma/dispositivo\"; la abstracción a \"**qué** quiere el cliente\". Diap. 24: Forma (qué soy) frente a Dibujo (cómo lo dibujo)." },
+      { t: "caza", q: "El puente se ha roto: la abstracción vuelve a conocer una implementación concreta. ¿Qué línea?", code: "class Mando {\n    protected final Dispositivo dispositivo;\n    Mando(Dispositivo d) { dispositivo = d; }\n    void togglePower() {\n        if (dispositivo instanceof Tele) ((Tele) dispositivo).encenderTele();\n        else dispositivo.encender();\n    }\n}", malas: [4], pista: "¿Qué pasa cuando `Tele` cambie o aparezca `Proyector`?", exp: "Un `instanceof` sobre el implementor significa que la interfaz `Dispositivo` se ha quedado corta. La solución es **ampliar la interfaz** (o que `Tele.encender()` haga lo que haga falta), no mirar dentro: diap. 11, \"los cambios en la implementación no deberían tener impacto en los clientes\"." }
+    ]},
+    { id: "n3", titulo: "Bridge frente a Adapter y mundo real", icono: "🌍", ejercicios: [
+      { t: "quiz", q: "Bridge y Adapter tienen estructura parecida (ambos tienen una referencia a \"la otra\" clase). ¿Cómo se distinguen (diap. 20)?", ops: ["Adapter se aplica a sistemas ya diseñados para que encajen; Bridge se decide al comenzar el diseño para que las dos partes evolucionen por separado", "Bridge usa herencia y Adapter no", "Adapter tiene dos jerarquías y Bridge una"], ok: 0, exp: "Adapter: **remedio** para una incompatibilidad existente. Bridge: **prevención** para dos cosas que van a cambiar. La intención manda, no el diagrama." },
+      { t: "quiz", q: "Diapositiva 20: Abstract Factory \"puede crear y configurar un Bridge\". ¿Quién decide qué `Dispositivo` recibe el `Mando`?", ops: ["El código de arranque o una fábrica: el mando nunca hace `new Tele()` por su cuenta", "El propio mando, con un `if` sobre el modelo", "El dispositivo, que crea su mando"], ok: 0, exp: "La elección de la implementación concreta se hace **fuera** de la abstracción (diap. 11: \"la implementación debe ser seleccionada o cambiada en tiempo de ejecución\"). Una Abstract Factory por plataforma puede entregar el `WindowImp` adecuado." },
+      { t: "patron", q: "Escenario (tabla diap. 88): un control remoto universal que debe funcionar con tele, radio y DVD; además habrá mando básico y mando avanzado.", ok: "Bridge", exp: "Dos dimensiones que crecen por separado (tipos de mando × tipos de dispositivo). El mando tiene un dispositivo; cada lado se extiende sin tocar el otro." },
+      { t: "patron", q: "Escenario: tu app de dibujo tiene formas (círculo, rectángulo) y motores de render (OpenGL, SVG, consola). Mañana habrá más formas **y** más motores.", ok: "Bridge", exp: "Es el ejemplo de la diap. 21-24: `Shape` tiene un `DrawingAPI`. Sin Bridge: `CirculoOpenGL`, `CirculoSVG`, `RectanguloOpenGL`... explosión combinatoria." },
+      { t: "patron", q: "Escenario: un sistema ya construido usa `MandoViejo.pulsar(int codigo)`. La nueva app espera objetos `Mando` con `togglePower()`. No se puede reescribir el viejo.", ok: "Adapter", exp: "Es a posteriori y hay una sola incompatibilidad de interfaz: Adapter (misión 1). No hay dos dimensiones que varíen: no es Bridge." },
+      { t: "patron", q: "Escenario: solo hay un dispositivo (la tele del salón) y no se prevé ninguno más. Un compañero quiere meter un Bridge \"por si acaso\".", ok: "Ninguno: composición directa", exp: "Sin dos dimensiones de variación no hay nada que desacoplar. `Mando` con un campo `Tele` es honesto y simple; si algún día aparece la radio, **entonces** se extrae la interfaz `Dispositivo` (refactorizar hacia el patrón cuando el cambio llega)." },
+      { t: "quiz", q: "JDBC se cita como Bridge **aproximado**: tu código usa `Connection` y `Statement`, y el driver concreto (MySQL, Oracle) se elige en ejecución. ¿Por qué \"aproximado\"?", ops: ["Porque abstracción (tu código con la API JDBC) e implementación (driver) evolucionan por separado, aunque la estructura no sigue el diagrama GoF al pie de la letra", "Porque JDBC no permite cambiar de driver", "Porque JDBC es un Adapter puro"], ok: 0, exp: "Lo mismo con `java.util.logging`: `Logger` (abstracción: info, warning) delega en `Handler` (implementación: consola, fichero) y puedes cambiar uno sin tocar el otro. En código real los patrones rara vez son \"de libro\"; lo que importa es reconocer la intención." }
+    ]}
+  ],
+  duelo: [
+    { q: "Bridge también se llama…", ops: ["Handle/Body", "Wrapper", "Surrogate"], ok: 0 },
+    { q: "Bridge desacopla…", ops: ["Abstracción e implementación", "Cliente y servidor", "Hoja y compuesto"], ok: 0 },
+    { q: "3 formas × 4 colores por herencia:", ops: ["12 clases", "7 clases", "4 clases"], ok: 0 },
+    { q: "3 formas × 4 colores con Bridge:", ops: ["7 clases", "12 clases", "1 clase"], ok: 0 },
+    { q: "`Mando` es…", ops: ["Abstraction", "Implementor", "ConcreteImplementor"], ok: 0 },
+    { q: "`Dispositivo` (interfaz) es…", ops: ["Implementor", "Abstraction", "RefinedAbstraction"], ok: 0 },
+    { q: "`MandoAvanzado` es…", ops: ["RefinedAbstraction", "ConcreteImplementor", "Implementor"], ok: 0 },
+    { q: "`Tele` y `Radio` son…", ops: ["ConcreteImplementor", "Abstraction", "Client"], ok: 0 },
+    { q: "El puente es…", ops: ["Una referencia al Implementor", "Una herencia", "Un método estático"], ok: 0 },
+    { q: "El Implementor ofrece…", ops: ["Operaciones primitivas", "Lógica de alto nivel", "La interfaz del cliente"], ok: 0 },
+    { q: "`private final Tele tele = new Tele()` en el mando:", ops: ["Smell: acoplado a una implementación", "Bridge correcto", "Es un Adapter"], ok: 0 },
+    { q: "`instanceof Tele` dentro de `Mando`:", ops: ["Rompe el puente", "Es necesario", "Es un Decorator"], ok: 0 },
+    { q: "Bridge se decide…", ops: ["Al comenzar el diseño", "A posteriori", "Solo al refactorizar"], ok: 0 },
+    { q: "Adapter se aplica…", ops: ["A sistemas ya diseñados", "Al diseñar desde cero", "Solo a interfaces"], ok: 0 },
+    { q: "Quién elige el Implementor concreto:", ops: ["Arranque o fábrica", "La abstracción con un if", "El compilador"], ok: 0 },
+    { q: "Control remoto universal:", ops: ["Bridge", "Adapter", "Facade"], ok: 0 },
+    { q: "Formas × motores de render:", ops: ["Bridge", "Composite", "Proxy"], ok: 0 },
+    { q: "Un solo dispositivo y sin previsión de más:", ops: ["Ningún patrón", "Bridge", "Adapter"], ok: 0 },
+    { q: "`Logger` + `Handler` en java.util.logging:", ops: ["Bridge aproximado", "Singleton", "Adapter"], ok: 0 },
+    { q: "`Window` y `WindowImp` (diap. 18):", ops: ["Abstraction e Implementor", "Target y Adaptee", "Leaf y Composite"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="pat_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var PATRONES=["Singleton","Factory Method","Abstract Factory","Builder","Prototype","Ninguno: basta un new"];
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+var KW=/\b(abstract|class|interface|enum|extends|implements|public|private|protected|static|final|new|return|this|super|void|if|else|for|while|try|catch|throw|throws|import|package|synchronized|instanceof|null|true|false|int|long|boolean|double|String|List|ArrayList|Map|HashMap|Object|override)\b/g;
+function hlJava(l){var e=esc(l);var m=e.match(/^(.*?)(\/\/.*)$/);var cmt="";if(m){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ e=e.replace(/("[^"]*")/g,'\u0001$1\u0002');e=e.replace(KW,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g,'<span class="t">$1</span>');
+ e=e.replace(/\u0001(.*?)\u0002/g,function(_,s){return '<span class="s">'+s.replace(/<[^>]+>/g,"")+'</span>'});return e+cmt}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+hlJava(l)+'</span>\n'});return '<pre>'+out.replace(/\n$/,"")+'</pre>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||(typeof MISION!=="undefined"&&MISION&&MISION.patrones)||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+e+'</span>\n'});pre.innerHTML='<pre>'+html.replace(/\n$/,"")+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

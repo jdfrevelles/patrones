@@ -153,7 +153,7 @@ TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&
    else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
 
 // patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
-TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||(typeof MISION!=="undefined"&&MISION&&MISION.patrones)||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
 
 // ordena: Parsons (ordenar líneas, con distractores)
 TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;

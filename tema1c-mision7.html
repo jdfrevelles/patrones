@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b21b6">
+<title>Tema 1c · Misión 7 · El gran duelo del comportamiento</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#e2e0ea;--code:#17162a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#2e2d3d;--code:#0b0b14}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#3b2a6e;border-left-color:#a78bfa}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #a78bfa;border-radius:6px;padding:0 6px;color:#a78bfa;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#3b2a6e}pre .slot.cur{background:#4c3a8a}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>// Tema 1c · Misión 7 · El gran duelo del comportamiento: reconoce, elige, distingue (repaso de los once, diap. 33-35)
+var MISION = {
+  tema: "1c", num: 7, titulo: "El gran duelo del comportamiento", final: true,
+  intro: "Once patrones de comportamiento. Ahora toca lo que pregunta el examen: **reconocerlos en código**, **elegir** el adecuado para un escenario (guía rápida de la diap. 35) y distinguir los **parecidos**... incluido cuándo basta un `if`.",
+  patrones: ["Strategy", "State", "Observer", "Command", "Mediator", "Chain of Responsibility", "Template Method", "Iterator", "Memento", "Visitor", "Interpreter", "Ninguno: un if basta"],
+  niveles: [
+    { id: "n1", titulo: "Reconoce el patrón en el código", icono: "🔎", ejercicios: [
+      { t: "patron", q: "¿Qué patrón es?", code: "class Compresor {\n    private Algoritmo algoritmo;\n    void setAlgoritmo(Algoritmo a) { algoritmo = a; }\n    byte[] comprimir(byte[] datos) { return algoritmo.aplicar(datos); }\n}\n// main\ncompresor.setAlgoritmo(new Zip());\ncompresor.setAlgoritmo(new Rar());", ok: "Strategy", exp: "Contexto con un algoritmo intercambiable que **el cliente** cambia con un `set`. Las implementaciones no se conocen entre sí." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Sonando implements EstadoReproductor {\n    public void play(Reproductor r) {\n        System.out.println(\"Pausa\");\n        r.setEstado(new EnPausa());\n    }\n}", ok: "State", exp: "Mismo diagrama que Strategy, pero aquí es **el propio estado** quien instala el siguiente (`r.setEstado(new EnPausa())`). Quién cambia el objeto: el estado." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Accion {\n    private final List<Inversor> inversores = new ArrayList<>();\n    void suscribir(Inversor i) { inversores.add(i); }\n    void setPrecio(double p) {\n        precio = p;\n        for (Inversor i : inversores) i.precioCambiado(p);\n    }\n}", ok: "Observer", exp: "Lista de suscriptores por interfaz + bucle de aviso cuando cambia. Uno avisa a muchos sin saber quiénes son." },
+      { t: "patron", q: "¿Qué patrón es?", code: "interface Orden { void ejecutar(); void deshacer(); }\nclass Guardar implements Orden {\n    private final Documento doc;\n    Guardar(Documento d) { doc = d; }\n    public void ejecutar() { doc.guardar(); }\n    public void deshacer() { doc.recargar(); }\n}\nclass Boton { Orden orden; void clic() { orden.ejecutar(); } }", ok: "Command", exp: "La acción es un objeto con `ejecutar()`/`deshacer()` que guarda a su receptor (`Documento`); el invocador (`Boton`) solo sabe ejecutar." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Avion {\n    private final TorreControl torre;\n    void pedirPista() { torre.solicitar(this); }\n}\nclass TorreControl {\n    private final List<Avion> aviones = new ArrayList<>();\n    void solicitar(Avion a) { /* decide quién aterriza */ }\n}", ok: "Mediator", exp: "Los colegas (`Avion`) solo conocen al coordinador; el coordinador conoce a todos y decide. Muchos a muchos a través de uno." },
+      { t: "patron", q: "¿Qué patrón es?", code: "abstract class Aprobador {\n    protected Aprobador siguiente;\n    void aprobar(Gasto g) {\n        if (puedeAprobar(g)) firmar(g);\n        else if (siguiente != null) siguiente.aprobar(g);\n    }\n}", ok: "Chain of Responsibility", exp: "Cada eslabón resuelve o pasa al siguiente. La petición viaja hasta que alguien puede." },
+      { t: "patron", q: "¿Qué patrón es?", code: "abstract class Importador {\n    public final void importar(String ruta) {\n        abrir(ruta);\n        List<Fila> filas = parsear();\n        validar(filas);\n        guardar(filas);\n    }\n    protected abstract List<Fila> parsear();\n}", ok: "Template Method", exp: "Método `final` que fija los pasos y un paso `abstract` que rellenan las subclases (`ImportadorCsv`, `ImportadorXml`). Herencia, no composición." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Partida {\n    Foto guardar() { return new Foto(nivel, vidas, posicion); }\n    void cargar(Foto f) { nivel = f.nivel; vidas = f.vidas; posicion = f.posicion; }\n}\nclass Ranuras { private final Deque<Foto> fotos = new ArrayDeque<>(); }", ok: "Memento", exp: "El originador crea y restaura fotos de su estado; un cuidador (`Ranuras`) las guarda sin mirar dentro. Volver atrás sin exponer los campos." },
+      { t: "patron", q: "¿Qué patrón es?", code: "interface Figura { void aceptar(Exportador e); }\nclass Circulo implements Figura {\n    public void aceptar(Exportador e) { e.exportar(this); }\n}\ninterface Exportador { void exportar(Circulo c); void exportar(Cuadrado q); }", ok: "Visitor", exp: "`aceptar(e)` + `e.exportar(this)`: doble despacho. Las operaciones (`ExportadorPdf`, `ExportadorSvg`) viven fuera de las figuras." },
+      { t: "patron", q: "¿Qué patrón es?", code: "class Tarifa {\n    double total(double precio, boolean socio) {\n        return socio ? precio * 0.9 : precio;\n    }\n}", ok: "Ninguno: un if basta", exp: "Una regla, dos ramas, sin previsión de más. Convertirlo en `Strategy` o `Chain` sería *cargo cult*: patrones sin problema que resolver. Diap. 34: \"primero identifica el problema real\"." }
+    ]},
+    { id: "n2", titulo: "Elige para el escenario", icono: "🎯", ejercicios: [
+      { t: "patron", q: "Un gasto debe aprobarlo el jefe (hasta 500 €), si no el director (hasta 5000 €) y si no el consejo. Quien lo pide no sabe quién acabará firmando.", ok: "Chain of Responsibility", exp: "Diap. 35: \"¿Una petición debe pasar por varios candidatos hasta que uno pueda resolverla?\" → Chain. El emisor solo conoce al primer eslabón." },
+      { t: "patron", q: "Un botón, una entrada de menú y un atajo de teclado deben lanzar la misma acción; además se quiere una cola de acciones pendientes y deshacer.", ok: "Command", exp: "Diap. 35: \"¿Quiero que un botón o menú ejecute una acción sin saber cómo se hace?\" → Command. Cola y deshacer salen gratis porque la acción es un objeto." },
+      { t: "patron", q: "El usuario escribe filtros como `edad > 18 AND pais = ES`; son pocas reglas, estables, pero se combinan de muchas formas.", ok: "Interpreter", exp: "Diap. 35: \"¿Tengo un mini-lenguaje o unas reglas simples que debo interpretar?\" → Interpreter. Cada regla es un objeto; `AND` contiene dos expresiones." },
+      { t: "patron", q: "El cliente quiere recorrer los resultados de una búsqueda uno a uno, sin saber si por dentro hay una lista, un árbol o páginas que se cargan bajo demanda.", ok: "Iterator", exp: "Diap. 35: \"¿Quiero recorrer una colección sin conocer su estructura interna?\" → Iterator. El iterador puede incluso cargar la siguiente página al pedir `next()`." },
+      { t: "patron", q: "Los componentes de una pantalla (lista, filtros, botones, contador) se habilitan y actualizan unos a otros y ya nadie entiende las referencias cruzadas.", ok: "Mediator", exp: "Diap. 35: \"¿Muchos objetos se comunican entre sí y quiero un coordinador central?\" → Mediator. Todos hablan con el controlador de la pantalla." },
+      { t: "patron", q: "En un videojuego, el jugador guarda la partida en una ranura y más tarde la carga; el objeto `Partida` no debe exponer sus campos internos.", ok: "Memento", exp: "Diap. 35: \"¿Necesito guardar un estado anterior para poder volver atrás?\" → Memento. La ranura guarda una foto opaca." },
+      { t: "patron", q: "El precio de una acción cambia y varios paneles, alertas y gráficos deben actualizarse solos; los paneles se abren y cierran continuamente.", ok: "Observer", exp: "Diap. 35: \"¿Varios objetos deben enterarse automáticamente cuando otro cambia?\" → Observer. Suscriptores que entran y salen en ejecución." },
+      { t: "patron", q: "Un reproductor de música: `play()` reproduce si está parado, pausa si está sonando y reanuda si está en pausa; el propio reproductor pasa de una situación a otra.", ok: "State", exp: "Diap. 35: \"¿Un objeto se comporta distinto según su situación actual?\" → State. Cada estado sabe qué hace `play()` y a qué estado ir." },
+      { t: "patron", q: "Un programa comprime ficheros en ZIP, RAR o 7z según elija el usuario en un desplegable; el resto del programa es idéntico.", ok: "Strategy", exp: "Diap. 35: \"¿Tengo varias formas intercambiables de hacer la misma tarea?\" → Strategy. El usuario (cliente) elige; el compresor no cambia." },
+      { t: "patron", q: "Importar datos desde CSV, XML o JSON sigue siempre los mismos pasos (abrir, parsear, validar, guardar); solo cambia el parseo.", ok: "Template Method", exp: "Diap. 35: \"¿El proceso general es el mismo pero algunos pasos cambian?\" → Template Method. La clase base fija la receta; cada formato rellena `parsear()`." },
+      { t: "patron", q: "Un editor de diagramas tiene círculos, cuadrados y flechas (estables desde hace años) y cada mes piden una exportación nueva: PDF, SVG, PNG, HTML...", ok: "Visitor", exp: "Diap. 35: \"¿Quiero añadir operaciones nuevas sobre varios tipos sin meterlas dentro de esas clases?\" → Visitor. Tipos estables + operaciones que crecen." },
+      { t: "patron", q: "Hay que aplicar un 5 % de descuento a los pedidos de más de 100 €. Es la única regla y la empresa dice que no habrá más.", ok: "Ninguno: un if basta", exp: "`if (total > 100) total *= 0.95;` Elegir patrón por **intención**, no por parecido: aquí no hay variación que aislar." }
+    ]},
+    { id: "n3", titulo: "Parecidos, combinaciones y cuándo no", icono: "🧪", ejercicios: [
+      { t: "clasifica", q: "Cuatro patrones que se confunden. ¿Cuál es cada cosa?", cajas: ["Observer", "Mediator", "Command", "Strategy"], items: [["Uno avisa a muchos que no conoce", 0], ["Muchos hablan a través de un coordinador que decide", 1], ["La acción es un objeto que se guarda y se deshace", 2], ["El algoritmo es un objeto que el cliente cambia", 3], ["`ActionListener` de Swing", 0], ["`Runnable` en una cola de tareas", 2], ["`Comparator` en `sort()`", 3], ["Torre de control", 1]], exp: "Observer = notificación; Mediator = coordinación; Command = orden; Strategy = algoritmo. Cuatro intenciones distintas con diagramas parecidos." },
+      { t: "caza", q: "*Lapsed listener*: la pantalla se cierra, pero la estación la sigue avisando y no puede liberarse de memoria. ¿Qué línea está **incompleta**?", tag: "CAZA EL ANTIPATRÓN", code: "class Pantalla implements Observer {\n    Pantalla(WeatherStation station) {\n        station.subscribe(this);\n    }\n    public void update(int t) { System.out.println(t); }\n    void cerrar() { System.out.println(\"Pantalla cerrada\"); }\n}", malas: [5], pista: "Se apunta en el constructor. ¿Dónde se da de baja?", exp: "`cerrar()` debería llamar a `station.unsubscribe(this)` (y para eso la pantalla debe guardar la estación). Un observador que nunca se da de baja es la fuga de memoria más común en interfaces gráficas." },
+      { t: "empareja", q: "Une cada patrón con su frase nemotécnica (1/2).", pares: [["Strategy", "\"Cambia el cómo\""], ["State", "\"Soy según estoy\""], ["Observer", "\"Avísame cuando cambies\""], ["Command", "\"La orden es un objeto\""], ["Mediator", "\"Hablad con la sala\""], ["Chain of Responsibility", "\"Si no puedo, lo paso\""]], exp: "Seis frases, seis intenciones. Elige el patrón por la intención, no por el diagrama (diap. 34: \"primero identifica el problema real\")." },
+      { t: "empareja", q: "Une cada patrón con su frase nemotécnica (2/2).", pares: [["Template Method", "\"La receta es fija, el paso cambia\""], ["Iterator", "\"Dame el siguiente\""], ["Memento", "\"Foto para volver atrás\""], ["Visitor", "\"La operación viene de fuera\""], ["Interpreter", "\"Cada regla, un objeto\""]], exp: "Los cinco restantes. Si en el examen te dan un escenario, tradúcelo primero a una de estas frases." },
+      { t: "clasifica", q: "Patrones de comportamiento en el JDK. ¿Cuál es cada uno?", cajas: ["Observer", "Iterator", "Strategy", "Template Method", "Command", "State"], items: [["`java.util.EventListener` y `ActionListener` de Swing", 0], ["`java.util.Iterator` y el for-each", 1], ["`Comparator` pasado a `Collections.sort()`", 2], ["`AbstractList`: `get()` y `size()` los pones tú, el resto viene hecho", 3, "Los métodos de `AbstractList` son plantillas que llaman a los abstractos."], ["`InputStream.read()`: el `read()` sin argumentos es abstracto y los demás lo usan", 3], ["`Runnable` enviado a un `Thread` o un `ExecutorService`", 4], ["Un `enum` con un método abstracto implementado distinto por cada constante, que decide la constante siguiente", 5]], exp: "Caza de patrones en código real: lo importante es la **intención** detrás del nombre. Swing es Observer; `Comparator`, Strategy; `AbstractList`, Template Method; `Runnable`, Command." },
+      { t: "quiz", q: "Chain of Responsibility y Decorator (tema 1b) tienen la **misma forma**: objetos enlazados que se pasan la llamada. ¿Qué los distingue?", ops: ["La intención: Decorator **añade** comportamiento y siempre delega al siguiente; Chain **busca quién atiende** y puede detenerse en el primero que puede", "Decorator usa herencia y Chain no", "Chain solo admite tres eslabones"], ok: 0, exp: "Un `BufferedReader(FileReader)` siempre llama al de dentro. Un `Soporte` deja de pasar la petición cuando alguien la resuelve. Misma estructura, distinta pregunta." },
+      { t: "quiz", q: "Un compañero propone un `Mediator` **Singleton** con estado global al que todos los componentes de la aplicación llaman para todo. ¿Qué opinas?", ops: ["Es el antipatrón **objeto dios**: estado global oculto (tema 1a), imposible de probar y con todas las responsabilidades; un mediador coordina **un grupo** de colegas, no la aplicación entera", "Perfecto: así todo está centralizado", "Está bien si se llama `EventBus`"], ok: 0, exp: "Diap. 15: el mediador \"no hace el trabajo de los usuarios; organiza su comunicación\". Si hace de todo y es único, has juntado dos antipatrones." },
+      { t: "quiz", q: "¿Cuál es la pregunta correcta antes de aplicar un patrón de comportamiento?", ops: ["¿Qué va a **cambiar** (el algoritmo, el estado, los interesados, quién atiende...) y qué quiero aislar de ese cambio?", "¿Qué patrón queda más profesional?", "¿Cuál tiene más clases?"], ok: 0, exp: "Strategy aísla **cómo**; State, **según qué situación**; Observer, **quién se entera**; Command, **qué se pide**; Chain, **quién atiende**; Template Method, **qué paso**; Visitor, **qué operación**. Si nada va a cambiar, un `if` basta." }
+    ]}
+  ],
+  duelo: [
+    { q: "Cliente cambia el algoritmo con `set`:", ops: ["Strategy", "State", "Command"], ok: 0 },
+    { q: "El estado instala el siguiente estado:", ops: ["State", "Strategy", "Memento"], ok: 0 },
+    { q: "Lista de suscriptores + bucle de aviso:", ops: ["Observer", "Mediator", "Chain"], ok: 0 },
+    { q: "`execute()` + `undo()`:", ops: ["Command", "Memento", "Visitor"], ok: 0, mono: true },
+    { q: "Colegas que solo conocen al coordinador:", ops: ["Mediator", "Observer", "Facade"], ok: 0 },
+    { q: "`else if (siguiente != null) siguiente.atender(n)`:", ops: ["Chain of Responsibility", "Decorator", "Iterator"], ok: 0, mono: true },
+    { q: "Método `final` con pasos `abstract`:", ops: ["Template Method", "Strategy", "Factory Method"], ok: 0 },
+    { q: "`hasNext()` / `next()`:", ops: ["Iterator", "Visitor", "Chain"], ok: 0, mono: true },
+    { q: "`save()` / `restore(foto)`:", ops: ["Memento", "Prototype", "Command"], ok: 0, mono: true },
+    { q: "`accept(v)` → `v.visit(this)`:", ops: ["Visitor", "Observer", "Interpreter"], ok: 0, mono: true },
+    { q: "`AddExpression(left, right).interpret()`:", ops: ["Interpreter", "Composite", "Visitor"], ok: 0, mono: true },
+    { q: "`socio ? precio * 0.9 : precio`:", ops: ["Un if basta", "Strategy", "Chain"], ok: 0, mono: true },
+    { q: "Aprobación jefe → director → consejo:", ops: ["Chain of Responsibility", "Mediator", "State"], ok: 0 },
+    { q: "Partida guardada en una ranura:", ops: ["Memento", "Prototype", "Iterator"], ok: 0 },
+    { q: "Reproductor: parado / sonando / pausa:", ops: ["State", "Strategy", "Observer"], ok: 0 },
+    { q: "Exportar figuras estables a PDF, SVG, PNG...:", ops: ["Visitor", "Iterator", "Template Method"], ok: 0 },
+    { q: "`edad > 18 AND pais = ES` como objetos:", ops: ["Interpreter", "Strategy", "Chain"], ok: 0, mono: true },
+    { q: "`ActionListener` de Swing:", ops: ["Observer", "Command", "Mediator"], ok: 0 },
+    { q: "`Comparator` en `sort()`:", ops: ["Strategy", "Iterator", "Visitor"], ok: 0 },
+    { q: "`AbstractList` / `InputStream.read()`:", ops: ["Template Method", "Strategy", "Iterator"], ok: 0 },
+    { q: "`Runnable`:", ops: ["Command", "Observer", "State"], ok: 0 },
+    { q: "Observador que nunca se da de baja:", ops: ["Fuga de memoria", "Más rápido", "Sin efecto"], ok: 0 },
+    { q: "Misma forma que Chain, siempre delega y añade:", ops: ["Decorator", "Command", "Mediator"], ok: 0 },
+    { q: "Mediator Singleton que lo hace todo:", ops: ["Objeto dios", "Buena práctica", "Observer"], ok: 0 },
+    { q: "Elige el patrón por...", ops: ["La intención", "El diagrama", "El número de clases"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="pat_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var PATRONES=["Singleton","Factory Method","Abstract Factory","Builder","Prototype","Ninguno: basta un new"];
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+var KW=/\b(abstract|class|interface|enum|extends|implements|public|private|protected|static|final|new|return|this|super|void|if|else|for|while|try|catch|throw|throws|import|package|synchronized|instanceof|null|true|false|int|long|boolean|double|String|List|ArrayList|Map|HashMap|Object|override)\b/g;
+function hlJava(l){var e=esc(l);var m=e.match(/^(.*?)(\/\/.*)$/);var cmt="";if(m){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ e=e.replace(/("[^"]*")/g,'\u0001$1\u0002');e=e.replace(KW,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g,'<span class="t">$1</span>');
+ e=e.replace(/\u0001(.*?)\u0002/g,function(_,s){return '<span class="s">'+s.replace(/<[^>]+>/g,"")+'</span>'});return e+cmt}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+hlJava(l)+'</span>\n'});return '<pre>'+out.replace(/\n$/,"")+'</pre>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||(typeof MISION!=="undefined"&&MISION&&MISION.patrones)||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+e+'</span>\n'});pre.innerHTML='<pre>'+html.replace(/\n$/,"")+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

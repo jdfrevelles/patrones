@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b21b6">
+<title>Tema 1c · Misión 1 · Strategy: paga como quieras</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#141420;--mut:#6b6b7b;--acc:#5b21b6;--accp:#ece6fb;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#e2e0ea;--code:#17162a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f17;--card:#1a1926;--tx:#f0eff6;--mut:#9d9cad;--acc:#a78bfa;--accp:#2d2457;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#2e2d3d;--code:#0b0b14}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#3b2a6e;border-left-color:#a78bfa}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #a78bfa;border-radius:6px;padding:0 6px;color:#a78bfa;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#3b2a6e}pre .slot.cur{background:#4c3a8a}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>// Tema 1c · Misión 1 · Strategy: paga como quieras (diap. 26-28)
+var MISION = {
+  tema: "1c", num: 1, titulo: "Strategy: paga como quieras",
+  intro: "En la compra puedes pagar con **tarjeta** o con **PayPal**. El proceso es el mismo; solo cambia **cómo** se paga. Strategy convierte cada forma de pago en un objeto intercambiable y deja al `Checkout` sin un solo `if`.",
+  patrones: ["Strategy", "State", "Observer", "Command", "Mediator", "Chain of Responsibility", "Template Method", "Iterator", "Memento", "Visitor", "Interpreter", "Ninguno: un if basta"],
+  niveles: [
+    { id: "n1", titulo: "El problema", icono: "💳", ejercicios: [
+      { t: "caza", q: "Diapositiva 26: el `Checkout` **sin** patrón. Marca las **tres** líneas que crecen cada vez que llega una forma de pago nueva.", tag: "CAZA EL SMELL", code: "class Checkout {\n    void finish(String tipo, double amount) {\n        if (tipo.equals(\"tarjeta\")) {\n            System.out.println(\"Pago con tarjeta: \" + amount);\n        } else if (tipo.equals(\"paypal\")) {\n            System.out.println(\"Pago con PayPal: \" + amount);\n        } else if (tipo.equals(\"bizum\")) {\n            System.out.println(\"Pago con Bizum: \" + amount);\n        }\n    }\n}", malas: [2, 4, 6], pista: "¿Qué líneas hay que **añadir** (y revisar) para aceptar Apple Pay?", exp: "La cadena de `if/else if` sobre un `String`: cada forma de pago nueva obliga a **modificar** `Checkout`, recompilarlo y volver a probarlo. Diap. 26: \"Cada nueva forma de pago obliga a modificar Checkout\". Además, con un `String` el compilador no te avisa si escribes `\"payPal\"`." },
+      { t: "quiz", q: "¿Cuál es el problema de fondo de ese código?", ops: ["`Checkout` conoce todas las formas de pago y decide entre ellas: no se puede añadir una sin modificarlo", "Usa `String` en vez de `int`", "Tiene demasiados `println`"], ok: 0, exp: "Lo que queremos es que `Checkout` solo sepa que **existe** una forma de pagar (`pay(amount)`) y que **otro** decida cuál. Principio abierto/cerrado: abierto a extensión, cerrado a modificación." },
+      { t: "quiz", q: "Definición para recordar (diap. 26). Strategy...", ops: ["Permite elegir entre varias formas de realizar la misma tarea y cambiar de una a otra sin modificar el objeto que las utiliza", "Permite que un objeto cambie su comportamiento sustituyendo su estado interno", "Convierte una acción en un objeto que se puede guardar y deshacer"], ok: 0, exp: "Las claves: **misma tarea** (pagar), **varias formas** (tarjeta, PayPal), **sin modificar** al que la usa (`Checkout`). La segunda definición es State; la tercera, Command." },
+      { t: "empareja", q: "Une cada participante del diagrama GoF con su clase en el ejemplo de pagos (diap. 27).", pares: [["Context", "`Checkout`: guarda una estrategia y le pide `pay(amount)`"], ["Strategy", "`PaymentStrategy`: la interfaz con `pay(double)`"], ["ConcreteStrategy", "`CardPayment`, `PayPalPayment`"], ["Client", "`main`: elige la estrategia y se la da al contexto"]], exp: "El Context **usa** la estrategia pero no la elige; eso lo hace el cliente. Es la diferencia que luego separa Strategy de State." },
+      { t: "quiz", q: "¿Quién decide qué estrategia se usa en cada momento?", ops: ["El cliente (`main`): la crea y se la pasa a `Checkout` por constructor o con `setStrategy()`", "`Checkout`, mirando el tipo de pago con un `if`", "La propia estrategia, que se cambia a sí misma"], ok: 0, exp: "Diap. 27, flujo: \"Main elige CardPayment → Checkout guarda estrategia\". En Strategy la elección es **externa** al contexto. Guárdate esta frase: en State será al revés." },
+      { t: "quiz", q: "Diapositiva 3: \"Interfaz: una lista de operaciones que un objeto promete ofrecer. Ej.: todo medio de pago tiene un método `pay()`\". ¿Qué gana `Checkout` al depender de `PaymentStrategy` y no de `CardPayment`?", ops: ["Funciona con cualquier forma de pago presente o futura sin cambiar: solo necesita que exista `pay(amount)`", "Ahorra memoria", "Puede pagar con dos tarjetas a la vez"], ok: 0, exp: "\"Programa contra la interfaz, no contra la implementación\". `Checkout` no sabe (ni quiere saber) si por dentro hay una pasarela bancaria o una llamada a PayPal." }
+    ]},
+    { id: "n2", titulo: "Construye la estrategia", icono: "🔧", ejercicios: [
+      { t: "hueco", q: "Completa la interfaz y una estrategia nueva: Bizum.", code: "interface PaymentStrategy {\n    void ___(double amount);\n}\nclass BizumPayment ___ PaymentStrategy {\n    public void pay(double amount) {\n        System.out.println(\"Pago con Bizum: \" + amount);\n    }\n}", huecos: ["pay", "implements"], chips: ["extends", "finish", "execute"], exp: "La interfaz declara el contrato (`pay`) y cada estrategia lo **implementa**. `Checkout` no se entera de que Bizum existe: esa es la gracia." },
+      { t: "hueco", q: "Completa el Context: guarda la estrategia por su **tipo abstracto** y delega en ella.", code: "class Checkout {\n    private ___ strategy;\n    Checkout(PaymentStrategy s) { strategy = s; }\n    void setStrategy(PaymentStrategy s) { strategy = s; }\n    void finish(double amount) {\n        ___.pay(amount);\n    }\n}", huecos: ["PaymentStrategy", "strategy"], chips: ["CardPayment", "this", "Checkout"], exp: "Si el campo fuera `CardPayment`, volveríamos a depender de una clase concreta. `finish()` no decide nada: **delega** (diap. 3: \"no hago yo el trabajo, se lo pido a otro que sabe hacerlo\")." },
+      { t: "quiz", q: "`Checkout c = new Checkout(new CardPayment()); c.finish(49.90);` imprime...", ops: ["Pago con tarjeta: 49.9", "Pago con tarjeta: 49.90", "Pago con PayPal: 49.9"], ok: 0, mono: true, ref: "c1_strategy", linea: 0, exp: "Salida real de C1_Strategy.java. Fíjate en el detalle Java: un `double` 49.90 se imprime como `49.9` (sin el cero final)." },
+      { t: "quiz", q: "Después: `c.setStrategy(new PayPalPayment()); c.finish(49.90);` imprime...", ops: ["Pago con PayPal: 49.9", "Pago con tarjeta: 49.9", "Error: Checkout ya tenía estrategia"], ok: 0, mono: true, ref: "c1_strategy", linea: 1, exp: "El **mismo** `Checkout`, otra forma de pago, cambiada en tiempo de ejecución. Diap. 28: \"Checkout no cambia\"." },
+      { t: "ordena", q: "Ordena el flujo del ejemplo (diap. 27).", texto: true, lineas: ["Main elige `CardPayment`", "Checkout guarda la estrategia", "`finish(49.90)`", "`strategy.pay(49.90)`", "Main cambia a PayPal con `setStrategy()`", "Mismo Checkout, otro pago"], extra: ["Checkout comprueba con un `if` qué tipo de pago es"], pista: "El cliente elige, el contexto guarda, el contexto delega, el cliente cambia.", exp: "No hay ningún `if` en el flujo: la decisión se tomó al **elegir el objeto**, no al ejecutar. El distractor es justo lo que el patrón elimina." },
+      { t: "quiz", q: "Quieres añadir Apple Pay. ¿Qué código **existente** tienes que modificar?", ops: ["Ninguno: creas `ApplePayPayment implements PaymentStrategy` y el cliente la pasa a `Checkout`", "El método `finish()` de `Checkout`", "La interfaz `PaymentStrategy`"], ok: 0, exp: "Diap. 27: \"Añadir una nueva forma de pago no obliga a reescribir Checkout. Basta con crear otra clase que implemente PaymentStrategy\"." },
+      { t: "quiz", q: "`Checkout c = new Checkout(a -> System.out.println(\"Pago con Bizum: \" + a));` ¿Compila?", ops: ["Sí: `PaymentStrategy` tiene un único método abstracto (interfaz funcional) y la lambda es una estrategia concreta sin clase", "No: una lambda no puede ser una estrategia", "Solo si `PaymentStrategy` es una clase abstracta"], ok: 0, exp: "En Java moderno muchas estrategias pequeñas se escriben como lambdas o referencias a método. El patrón es la **idea** (algoritmo intercambiable); la clase es solo una forma de escribirla." }
+    ]},
+    { id: "n3", titulo: "Cuándo sí y cuándo no", icono: "⚖️", ejercicios: [
+      { t: "patron", q: "Escenario: una app de mapas calcula la ruta en coche, a pie o en bici. Mismo origen y destino, distinto algoritmo, y el usuario cambia de modo en cualquier momento.", ok: "Strategy", exp: "El ejemplo clásico de Refactoring.Guru: `Navegador` (contexto) + `EstrategiaRuta` + tres algoritmos. El usuario (cliente) elige; el navegador no cambia." },
+      { t: "patron", q: "Escenario: una tabla de alumnos se ordena por nota, por apellido o por edad según la columna que toque el usuario.", ok: "Strategy", exp: "Es exactamente `Comparator` en el JDK: `lista.sort(porNota)` / `lista.sort(porApellido)`. El algoritmo de ordenación es el mismo; cambia la **forma de comparar**." },
+      { t: "patron", q: "Escenario: la tienda aplica siempre un 10 % de descuento a los socios. No hay otras reglas ni se prevén.", ok: "Ninguno: un if basta", exp: "`precio = socio ? precio * 0.9 : precio;` Una sola regla estable no es \"varias formas de hacer la tarea\". Strategy añadiría una interfaz y dos clases para nada (*cargo cult*)." },
+      { t: "quiz", q: "Strategy y State tienen **el mismo diagrama** (contexto + interfaz + implementaciones). ¿Qué los distingue?", ops: ["En Strategy el **cliente** elige y cambia la estrategia; en State los **propios estados** deciden la transición y el cliente ni los ve", "Strategy usa interfaces y State clases abstractas", "State solo admite dos implementaciones"], ok: 0, exp: "La pregunta clave: **¿quién cambia el objeto?** `main` llama a `setStrategy(new PayPalPayment())`; en cambio `PendingState` llama a `order.setState(new PaidState())`. Misma forma, distinta intención (misión 2)." },
+      { t: "quiz", q: "Template Method también permite \"variar un paso\". ¿En qué se diferencia de Strategy?", ops: ["Template Method varía pasos por **herencia** (subclases) y se fija al compilar; Strategy varía el algoritmo entero por **composición** y se cambia en ejecución", "Son el mismo patrón con otro nombre", "Template Method no admite más de una subclase"], ok: 0, exp: "Con herencia, un `Checkout` sería `CheckoutTarjeta` **o** `CheckoutPayPal` para siempre. Con composición, el mismo `Checkout` cambia de estrategia con un `set`. GoF: \"prefiere la composición a la herencia\"." },
+      { t: "clasifica", q: "¿Es Strategy?", cajas: ["Strategy", "No es Strategy"], items: [["`lista.sort(new PorNota())`: un `Comparator` intercambiable", 0], ["`if (tipo.equals(\"paypal\"))` dentro de `Checkout`", 1, "Es el smell que Strategy elimina: la decisión dentro del contexto."], ["`Checkout` que recibe un `PaymentStrategy` por constructor", 0], ["Subclases `CheckoutTarjeta` y `CheckoutPayPal` que sobrescriben `pagar()`", 1, "Es herencia (Template Method / subclases): no se cambia en ejecución y multiplica clases."], ["`panel.setLayout(new GridLayout())` en Swing", 0, "El `LayoutManager` es una estrategia de colocación que se cambia con un `set`."], ["`switch (nivel)` con dos casos que nunca cambian", 1, "Dos casos estables: un `if` basta."]], exp: "Strategy = **objeto** intercambiable que encapsula una forma de hacer la tarea y que el cliente puede **sustituir**. Ni herencia ni `if`." },
+      { t: "quiz", q: "¿Cuándo NO merece la pena Strategy?", ops: ["Cuando solo hay una forma de hacer la tarea, o dos que nunca cambiarán: un `if` es más claro que tres clases", "Cuando hay más de dos algoritmos", "Nunca: siempre mejora el código"], ok: 0, exp: "Diap. 26, \"¿cuándo me interesa?\": \"cuando existen varios algoritmos **y queremos poder sustituirlos** fácilmente\". Sin variación prevista, el patrón es sobreingeniería." }
+    ]}
+  ],
+  duelo: [
+    { q: "Strategy: ¿quién elige la estrategia?", ops: ["El cliente", "El contexto", "La propia estrategia"], ok: 0 },
+    { q: "`Checkout` en el ejemplo es el...", ops: ["Context", "Strategy", "ConcreteStrategy"], ok: 0 },
+    { q: "`PaymentStrategy` es...", ops: ["Strategy (interfaz)", "Context", "Client"], ok: 0 },
+    { q: "`CardPayment` es...", ops: ["ConcreteStrategy", "Context", "Client"], ok: 0 },
+    { q: "`c.finish(49.90)` con tarjeta imprime:", ops: ["Pago con tarjeta: 49.9", "Pago con tarjeta: 49.90", "49.9"], ok: 0, mono: true },
+    { q: "Cambiar de estrategia en ejecución:", ops: ["setStrategy(...)", "new Checkout()", "instanceof"], ok: 0, mono: true },
+    { q: "Añadir Bizum obliga a tocar `Checkout`:", ops: ["No", "Sí", "Solo el constructor"], ok: 0 },
+    { q: "El smell que resuelve Strategy:", ops: ["if/else por tipo de algoritmo", "Constructor con 9 parámetros", "Dos instancias de una clase"], ok: 0 },
+    { q: "Strategy usa...", ops: ["Composición", "Herencia", "Reflexión"], ok: 0 },
+    { q: "Template Method usa...", ops: ["Herencia", "Composición", "Un Singleton"], ok: 0 },
+    { q: "Mismo diagrama que Strategy:", ops: ["State", "Observer", "Memento"], ok: 0 },
+    { q: "En State, ¿quién cambia el estado?", ops: ["El propio estado", "El cliente", "Un enum"], ok: 0 },
+    { q: "`Comparator` en `sort()` es...", ops: ["Strategy", "Command", "Iterator"], ok: 0 },
+    { q: "Una lambda como estrategia:", ops: ["Válida si la interfaz tiene un método", "Nunca", "Solo en Java 7"], ok: 0 },
+    { q: "Un descuento fijo del 10 % y nada más:", ops: ["Un if basta", "Strategy", "State"], ok: 0 },
+    { q: "Ruta en coche / a pie / bici:", ops: ["Strategy", "State", "Chain"], ok: 0 },
+    { q: "`Checkout` sabe qué clase de pago usa:", ops: ["Falso", "Verdadero"], ok: 0 },
+    { q: "Principio que respeta Strategy:", ops: ["Abierto/cerrado", "Una sola instancia", "Copia profunda"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="pat_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var PATRONES=["Singleton","Factory Method","Abstract Factory","Builder","Prototype","Ninguno: basta un new"];
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+var KW=/\b(abstract|class|interface|enum|extends|implements|public|private|protected|static|final|new|return|this|super|void|if|else|for|while|try|catch|throw|throws|import|package|synchronized|instanceof|null|true|false|int|long|boolean|double|String|List|ArrayList|Map|HashMap|Object|override)\b/g;
+function hlJava(l){var e=esc(l);var m=e.match(/^(.*?)(\/\/.*)$/);var cmt="";if(m){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ e=e.replace(/("[^"]*")/g,'\u0001$1\u0002');e=e.replace(KW,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>').replace(/\b([A-Z][A-Za-z0-9]+)\b/g,'<span class="t">$1</span>');
+ e=e.replace(/\u0001(.*?)\u0002/g,function(_,s){return '<span class="s">'+s.replace(/<[^>]+>/g,"")+'</span>'});return e+cmt}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+hlJava(l)+'</span>\n'});return '<pre>'+out.replace(/\n$/,"")+'</pre>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// patron: ¿qué patrón? (opciones fijas, siempre en el mismo orden para que se aprendan)
+TIPOS.patron=function(ej,cont,onRes,onNext){var ops=ej.ops||(typeof MISION!=="undefined"&&MISION&&MISION.patrones)||PATRONES;TIPOS.quiz(Object.assign({},ej,{t:"quiz",tag:"¿QUÉ PATRÓN?",ops:ops,ok:ops.indexOf(ej.ok),fijo:true}),cont,onRes,onNext)};
+
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+e+'</span>\n'});pre.innerHTML='<pre>'+html.replace(/\n$/,"")+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>
