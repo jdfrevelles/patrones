@@ -289,10 +289,10 @@ var DECISOR_FIN = {
 var LOGROS = [
   { id: "primera", icono: "🌱", t: "Primer paso", d: "Completa tu primer reto en el Dojo" },
   { id: "racha10", icono: "🔥", t: "En racha", d: "10 aciertos seguidos en el Dojo" },
-  { id: "animacion5", icono: "🎬", t: "Director de cine", d: "Reproduce la animación de los cinco patrones" },
+  { id: "animacion5", icono: "🎬", t: "Director de cine", d: "Reproduce la animación de los cinco patrones de creación" },
   { id: "decisor", icono: "🧭", t: "Brújula", d: "Usa el Decisor y llega a «ningún patrón»" },
   { id: "baraja20", icono: "🃏", t: "Memoria de elefante", d: "20 tarjetas en la caja 3 de la Baraja" },
-  { id: "escape", icono: "🔓", t: "Las cinco llaves", d: "Escapa de la fábrica" },
+  { id: "escape", icono: "🔓", t: "Las llaves de la fábrica", d: "Escapa de tu primera sala" },
   { id: "escape5", icono: "⚡", t: "Houdini", d: "Escapa en menos de 5 minutos" },
   { id: "maestro", icono: "🏆", t: "Maestro de patrones", d: "Dojo 50 retos, Baraja 20 en caja 3 y escape conseguido" }
 ];
@@ -2177,8 +2177,8 @@ function ruta(){var hsh=location.hash.replace(/^#/,"")||"mapa",partes=hsh.split(
 window.addEventListener("hashchange",ruta);
 
 // ------------------------------------------------------------ mapa
-function mapa(app){app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["TEMA 1a · PATRONES DE CREACIÓN"]),h("h1",{},["Maestro de patrones"]),
-   h("p",{html:md("Cinco patrones, una pregunta cada uno: **¿quién hace el `new` y cómo?** Explora, anima, decide, entrena y escapa.")}),
+function mapa(app){app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["TEMAS 1a · 1b · 1c · LOS 23 PATRONES GoF"]),h("h1",{},["Maestro de patrones"]),
+   h("p",{html:md("Veintitrés patrones en tres temas, una pregunta por tema: **¿quién hace el `new`?**, **¿cómo encajan las clases?** y **¿cómo se reparten el trabajo?** Explora, anima, decide, entrena y escapa.")}),
    h("p",{class:"mut"},[est.pts+" puntos · mejor racha "+est.mejorRacha+" · "+est.dojo.n+" retos en el dojo · "+Object.keys(est.logros).length+"/"+LOGROS.length+" logros"])]));
  PATRONES_DATOS.forEach(function(p){var d=dominio(p);app.appendChild(h("div",{class:"card patron",on:{click:function(){ir("explorar/"+p.id)}}},[h("div",{class:"ic"},[p.icono]),h("div",{style:"flex:1"},[h("b",{},[p.nombre]),h("small",{},["«"+p.frase+"» · "+p.pregunta])]),
    h("div",{class:"anillo",style:"background:conic-gradient(var(--acc) "+d+"%, var(--bor) 0)"},[h("div",{style:"background:var(--card);width:40px;height:40px;border-radius:50%;display:grid;place-items:center"},[d+"%"])])]))});
